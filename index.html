@@ -1,0 +1,1443 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>成長曲線マスター</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Barlow+Semi+Condensed:wght@500;600;700&family=M+PLUS+Rounded+1c:wght@400;500;700;800&display=swap">
+<style>
+/* 「触って覚える！」シリーズ（ポップのテーマ）に合わせる。ライト固定。
+   丸ゴシック・クリームの地・太い紺の輪郭線・下側の厚み・症例ごとの色の帯。
+   成長曲線の約束: 0SD＝太い紺、±1SD＝細線、±2SD＝紫、-2.5SD＝破線。-2SDより下は桃色の地。 */
+:root{
+  color-scheme:light;
+  --body:#FFF3E4;
+  --deck:linear-gradient(168deg,#FFEFD6 0%,#E6F6EC 46%,#E3ECFF 100%);
+  --sheet:#FFFFFF; --panel2:#FFF8EE;
+  --ink:#262745; --ink-2:#55577A; --ink-3:#767898; --faint:#A4A6C2; --line:#F0DFD0;
+  --accent:#FF5E8A; --blue:#5B7CFA; --blue-soft:#EEF2FF;
+  --ok:#0B8F66; --ok-soft:#E8FBF3; --warn:#B86A00; --warn-soft:#FFF4DE; --ng:#E0334F; --ng-soft:#FFECEF;
+  --gline:#2E2545; --glip:#C3B4D6;
+  --sd0:#2E2545; --sd1:#A89CC8; --sd2:#6A3FC8; --low:#FFE6EC; --high:#EAF0FF; --grid:#F1E8F0;
+  --chap:#12B886;
+  --f-body:"M PLUS Rounded 1c","Hiragino Maru Gothic ProN","Hiragino Sans","Noto Sans JP",system-ui,sans-serif;
+  --f-num:"Barlow Semi Condensed","Roboto Condensed","Helvetica Neue",Arial,sans-serif;
+  --f-logo:"Dela Gothic One","M PLUS Rounded 1c","Hiragino Maru Gothic ProN",sans-serif;
+}
+[data-chap="basic"]{--chap:#F0A800} [data-chap="fss"]{--chap:#12B886} [data-chap="cdgp"]{--chap:#20B2C9} [data-chap="ghd"]{--chap:#5B7CFA}
+[data-chap="hypo"]{--chap:#FF8A3D} [data-chap="turner"]{--chap:#9C36B5} [data-chap="cpp"]{--chap:#FF5E8A} [data-chap="dojo"]{--chap:#6A3FC8}
+*{box-sizing:border-box}
+html{background:var(--body)}
+html,body{min-height:100%}
+body{margin:0;background:var(--deck) fixed;background-color:var(--body);color:var(--ink);font:500 15px/1.7 var(--f-body);-webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:#fff}
+button{font:inherit;color:inherit;touch-action:manipulation;cursor:pointer}
+button:disabled{cursor:default}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+h1,h2,h3{font-weight:800;text-wrap:balance;margin:0;line-height:1.35}
+.n{font-family:var(--f-num);font-variant-numeric:tabular-nums;font-weight:700}
+.wrap{max-width:640px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 110px}
+.sheet{background:var(--sheet);border:3px solid var(--gline);box-shadow:0 4px 0 var(--glip);border-radius:18px;padding:14px;min-width:0}
+.btn{border:3px solid var(--gline);background:#fff;color:var(--ink);border-radius:999px;padding:8px 18px;font-weight:800;box-shadow:0 4px 0 var(--glip);transition:transform .06s,box-shadow .06s}
+.btn:active{transform:translateY(4px);box-shadow:none}
+.btn.go{background:linear-gradient(180deg,#FFC24D,#FF8A3D);color:#fff;box-shadow:0 4px 0 #C4560F;text-shadow:0 2px 0 rgba(46,37,69,.4)}
+.btn.chapc{background:var(--chap);color:#fff;text-shadow:0 1px 0 rgba(46,37,69,.4)}
+.btn.sm{font-size:13px;padding:4px 13px;box-shadow:0 3px 0 var(--glip)}
+.btn:disabled{opacity:.4;transform:none}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.sp{flex:1}
+.sndbtn{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:#fff;border:3px solid var(--gline);box-shadow:0 3px 0 var(--glip);padding:0}
+.sndbtn:active{transform:translateY(3px);box-shadow:none}
+.sndbtn svg{width:20px;height:20px}
+.sndbtn[aria-pressed="false"]{background:#F1EEF6}
+
+/* ---------- タイトル ---------- */
+.title{position:fixed;inset:0;z-index:90;display:grid;place-items:center;overflow:auto;
+  padding:max(12px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(12px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));
+  background:#FFF1E4 url("assets/bg_title.jpg") center/cover no-repeat}
+.title::before{content:"";position:fixed;inset:0;background:linear-gradient(180deg,rgba(255,248,238,.35) 0%,rgba(236,250,242,.6) 55%,rgba(255,243,228,.9) 100%);pointer-events:none}
+.tstage{position:relative;width:min(440px,100%);display:flex;flex-direction:column;align-items:center;gap:10px}
+.tlogo{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center}
+.tlogo .series{font:400 clamp(34px,10.5vw,50px)/1.1 var(--f-logo);color:#fff;letter-spacing:.02em;-webkit-text-stroke:7px var(--gline);paint-order:stroke fill;text-shadow:0 5px 0 rgba(46,37,69,.35);white-space:nowrap}
+.k1{color:#FFC53D}.k2{color:#FF7FA4}.k3{color:#4FD8B4}.k4{color:#7FA0FF}
+.tlogo .name{display:inline-block;font:800 clamp(20px,6vw,26px)/1.2 var(--f-body);color:#fff;letter-spacing:.12em;background:linear-gradient(180deg,#3DD6A0,#0B9B6E);border:3px solid var(--gline);border-radius:999px;padding:5px 22px 6px;box-shadow:0 4px 0 rgba(46,37,69,.3);text-shadow:0 2px 0 rgba(46,37,69,.45)}
+.tlogo .tag{font-size:12px;font-weight:800;color:var(--ink-2);background:rgba(255,255,255,.88);border-radius:999px;padding:2px 12px}
+.tcast{display:flex;align-items:flex-end;justify-content:center;width:100%;height:clamp(150px,26vh,220px)}
+.tcast img{display:block;height:100%;width:auto;filter:drop-shadow(0 8px 10px rgba(60,30,80,.28))}
+.tcast .tm{height:50%;margin-right:-10px;transform:translateY(-25%);animation:puku 3.6s ease-in-out infinite}
+.tcast .tchart{height:78%;width:auto;margin-left:-4px;filter:drop-shadow(0 6px 8px rgba(60,30,80,.22))}
+@keyframes puku{0%,100%{transform:translateY(-25%) scale(.95)}45%{transform:translateY(-28%) scale(1.05)}}
+.tsay{position:relative;font-size:13.5px;line-height:1.6;font-weight:700;text-align:center;background:#fff;border:3px solid var(--gline);border-radius:18px;padding:9px 14px;box-shadow:0 4px 0 rgba(46,37,69,.22)}
+.tmenu{display:flex;flex-direction:column;gap:9px;width:100%}
+.tbtn{display:flex;align-items:center;gap:12px;text-align:left;padding:9px 14px 9px 10px;border-radius:20px;width:100%;background:#fff;border:3px solid var(--gline);box-shadow:0 5px 0 var(--glip);transition:transform .06s,box-shadow .06s}
+.tbtn:active{transform:translateY(5px);box-shadow:none}
+.tbtn .ti{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;border:2.5px solid var(--gline);background:var(--panel2)}
+.tbtn .ti svg{width:30px;height:30px}
+.tbtn b{display:block;font-size:16px;font-weight:800;line-height:1.3}
+.tbtn i{display:block;font-style:normal;font-size:12px;color:var(--ink-3);font-weight:700}
+.tbtn.go{background:linear-gradient(180deg,#FFC24D,#FF8A3D);box-shadow:0 5px 0 #C4560F;color:#fff}
+.tbtn.go b{text-shadow:0 2px 0 rgba(46,37,69,.4)} .tbtn.go i{color:#FFF4E4}
+.tfoot{display:flex;align-items:center;gap:10px;width:100%;background:rgba(255,255,255,.9);border:3px solid var(--gline);border-radius:999px;padding:5px 5px 5px 14px;font-size:12.5px;font-weight:800}
+.tprog{flex:1;height:12px;border-radius:999px;background:#F3E6EC;overflow:hidden;border:2px solid var(--gline)}
+.tprog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#FF5E8A,#FFB020 45%,#12C48B)}
+@media(max-height:700px){.tcast{height:120px}.tsay{display:none}.tbtn i{display:none}}
+
+/* ---------- ヘッダー ---------- */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:#fff;border-bottom:3px solid var(--gline);box-shadow:0 4px 0 rgba(46,37,69,.12)}
+.top::before{content:"";display:block;height:5px;background:var(--chap)}
+.top .wrap{padding-block:8px 9px;display:flex;flex-direction:column;gap:7px}
+.bar{display:flex;align-items:center;gap:8px}
+.back{flex:none;border:3px solid var(--gline);background:#fff;border-radius:999px;padding:3px 12px 3px 9px;font-weight:800;font-size:13px;box-shadow:0 3px 0 var(--glip)}
+.back:active{transform:translateY(3px);box-shadow:none}
+.bar h1{font-size:17px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dots{display:flex;gap:4px}
+.dots i{flex:1;height:9px;border-radius:999px;background:#F3E6EC;border:2px solid var(--gline)}
+.dots i.done{background:var(--chap)} .dots i.now{background:#FFC53D}
+.pt{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap}
+.pface{flex:none;width:48px;height:48px;border-radius:50%;border:3px solid var(--gline);background:#FFF0F4;overflow:hidden}
+.pface svg,.pface img{display:block;width:100%;height:100%;object-fit:cover}
+.pwho{flex:1 0 auto;min-width:0;line-height:1.35}
+.pwho b{font-size:15px;font-weight:800;white-space:nowrap}
+.pwho>span{display:block;font-size:12px;color:var(--ink-3);font-weight:700;white-space:nowrap}
+.vit{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.vchip{display:flex;align-items:baseline;gap:3px;padding:1px 8px;border-radius:999px;background:var(--panel2);border:2px solid var(--gline);font-size:10.5px;font-weight:800;color:var(--ink-3);white-space:nowrap}
+.vchip b{font:700 14px var(--f-num);color:var(--ink)}
+.vchip.lo b{color:var(--ng)} .vchip.hi b{color:var(--blue)}
+@media(max-width:560px){.pface{width:42px;height:42px}.vit{flex-basis:100%;justify-content:flex-start}}
+
+/* ---------- 舞台 ---------- */
+.stage{margin-top:14px;display:flex;flex-direction:column;gap:12px}
+.stage h2{font-size:17.5px}
+.lead{color:var(--ink-2);font-size:13.5px;margin:2px 0 0}
+.eyebrow{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.08em;color:#fff;background:var(--chap);border:2px solid var(--gline);border-radius:999px;padding:0 10px;margin-bottom:6px}
+.talk{display:flex;gap:12px;align-items:flex-end;cursor:pointer;-webkit-user-select:none;user-select:none}
+.talk .who{flex:none;width:92px;display:flex;flex-direction:column;align-items:center}
+.talk .who img{display:block;width:100%;height:auto;max-height:150px;object-fit:contain;filter:drop-shadow(0 5px 6px rgba(60,30,80,.22))}
+.talk .who .av{width:76px;height:76px;border-radius:50%;border:3px solid var(--gline);overflow:hidden;background:#FFF0F4}
+.talk .who .av svg{display:block;width:100%;height:100%}
+.talk .bub{position:relative;flex:1;min-width:0;background:#fff;border:3px solid var(--gline);border-radius:18px;padding:16px 14px 14px;box-shadow:0 4px 0 var(--glip);min-height:108px}
+.talk .bub .nm{position:absolute;top:-14px;left:12px;font-size:12px;font-weight:800;color:#fff;background:var(--chap);border:2.5px solid var(--gline);border-radius:999px;padding:0 10px}
+.nm.w-doc{background:#12B886!important}.nm.w-puku{background:#5B7CFA!important}.nm.w-fam{background:#8B6BFF!important}.nm.w-pt{background:#FF8A3D!important}
+.talk .bub p{margin:0;font-size:15px;line-height:1.75;white-space:pre-wrap}
+.talk .bub p.scene{color:var(--ink-2);font-style:italic;border-left:3px solid var(--line);padding-left:10px}
+.talk .more{position:absolute;right:12px;bottom:3px;font-size:12px;color:var(--accent);animation:more 1s ease-in-out infinite}
+@keyframes more{50%{transform:translateY(3px);opacity:.4}}
+.talk.nar .who{display:none}
+@media(max-width:420px){.talk .who{width:68px}.talk .who .av{width:60px;height:60px}}
+.coach{display:flex;gap:10px;align-items:flex-start}
+.cav{flex:none;width:46px;height:46px;border-radius:50%;overflow:hidden;background:#E8FBF3;border:3px solid var(--gline);box-shadow:0 3px 0 var(--glip)}
+.cav img{display:block;width:100%;height:100%;object-fit:cover}
+.cbub{position:relative;flex:1;min-width:0;background:var(--panel2);border:2.5px solid var(--gline);border-radius:16px;padding:8px 12px 9px;font-size:14px;line-height:1.7}
+.cwho{display:block;font-size:11.5px;font-weight:800;letter-spacing:.04em;color:#12B886}
+.coach.ok .cbub{background:var(--ok-soft)} .coach.ok .cwho{color:var(--ok)}
+.coach.ng .cbub{background:var(--ng-soft)} .coach.ng .cwho{color:var(--ng)}
+.coach.mid .cbub{background:var(--warn-soft)} .coach.mid .cwho{color:var(--warn)}
+.cbub b{font-weight:800}
+.opts{display:flex;flex-direction:column;gap:9px}
+.opt{background:#fff;border:2.5px solid var(--gline);border-radius:14px;padding:10px 12px;text-align:left;font-size:14px;font-weight:700;box-shadow:0 3px 0 var(--glip);transition:transform .06s;display:flex;gap:10px;align-items:center}
+.opt:active{transform:translateY(3px);box-shadow:none}
+.opt.right{background:var(--ok-soft);border-color:var(--ok);color:var(--ok)}
+.opt.wrong{background:var(--ng-soft);border-color:var(--ng);color:var(--ng)}
+.opt.midw{background:var(--warn-soft);border-color:#E0A040;color:var(--warn)}
+.opt .mini{flex:none;width:86px;height:58px;border-radius:8px;border:2px solid var(--line);background:#fff}
+.opt>span{flex:1;min-width:0}
+.opt small{display:block;font-weight:600;color:var(--ink-3);font-size:12px}
+.tests{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(max-width:420px){.tests{grid-template-columns:1fr}}
+.test{position:relative;display:flex;gap:9px;align-items:flex-start;text-align:left;background:#fff;border:2.5px solid var(--gline);border-radius:14px;padding:9px 10px;box-shadow:0 3px 0 var(--glip);min-width:0}
+.test .tick{flex:none;width:22px;height:22px;border-radius:7px;border:2.5px solid var(--gline);background:#fff;display:grid;place-items:center;margin-top:1px}
+.test[aria-pressed="true"]{background:var(--blue-soft);border-color:var(--blue)}
+.test[aria-pressed="true"] .tick{background:var(--blue)}
+.test[aria-pressed="true"] .tick::after{content:"";width:9px;height:5px;border-left:3px solid #fff;border-bottom:3px solid #fff;transform:rotate(-45deg) translate(1px,-1px)}
+.test b{display:block;font-size:13.5px;line-height:1.35}
+.test small{display:block;font-size:11.5px;color:var(--ink-3);font-weight:700;line-height:1.45}
+.test .vd{display:none;margin-top:4px;font-size:12px;font-weight:700;line-height:1.55;color:var(--ink-2)}
+.test .vd i{font-style:normal;font-weight:800;border-radius:999px;padding:0 7px;margin-right:4px;color:#fff;font-size:10.5px}
+.test .vd .res{display:block;margin-top:3px;padding:3px 7px;border-radius:8px;background:var(--panel2);border:1.5px solid var(--line);color:var(--ink);font-weight:800}
+.reveal .test .vd{display:block}
+.reveal .test{cursor:default}
+.v-must i{background:var(--ok)} .v-ok i{background:var(--blue)} .v-no i{background:var(--ng)}
+.hint{font-size:12px;color:var(--ink-3);font-weight:700;text-align:center}
+
+/* ---------- 成長曲線 ---------- */
+.gcard{padding:10px 8px 8px}
+.gchart{display:block;width:100%;height:auto;-webkit-user-select:none;user-select:none}
+.gchart text{font-family:var(--f-num);font-weight:600}
+.gchart .ax{font-size:9.5px;fill:var(--ink-3)}
+.gchart .sdl{font-size:9.5px;font-weight:700}
+.gchart .dp{cursor:grab;touch-action:none}
+.gchart .dp:active{cursor:grabbing}
+.gchart .pop{animation:pop .35s cubic-bezier(.2,1.6,.5,1)}
+@keyframes pop{from{transform:scale(0)}}
+.glegend{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:center;font-size:11px;font-weight:800;color:var(--ink-3);margin-top:4px}
+.glegend span{display:inline-flex;align-items:center;gap:5px}
+.glegend i{display:inline-block;width:18px;height:0;border-top:3px solid}
+.wlabel{font-size:11px;font-weight:800;color:var(--ink-3);margin:2px 4px -2px}
+.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px}
+.ro{background:var(--panel2);border:2px solid var(--gline);border-radius:12px;padding:3px 8px;min-width:0}
+.ro small{display:block;font-size:10.5px;font-weight:800;color:var(--ink-3);line-height:1.4}
+.ro b{font:700 20px/1.2 var(--f-num);font-variant-numeric:tabular-nums}
+.ro b.lo{color:var(--ng)} .ro b.hi{color:var(--blue)} .ro b.okc{color:var(--ok)}
+.ro b em{font-style:normal;font-size:12px;color:var(--ink-3);margin-left:2px}
+.goal{display:flex;gap:8px;align-items:center;font-size:13.5px;font-weight:800;padding:7px 10px;border:2.5px dashed var(--gline);border-radius:14px;background:#fff}
+.goal .chk{flex:none;width:24px;height:24px;border-radius:50%;border:2.5px solid var(--gline);display:grid;place-items:center;background:#fff}
+.goal.done{border-style:solid;background:var(--ok-soft);color:var(--ok)}
+.goal.done .chk{background:var(--ok)}
+.goal.done .chk::after{content:"";width:10px;height:5px;border-left:3px solid #fff;border-bottom:3px solid #fff;transform:rotate(-45deg) translate(1px,-1px)}
+.ctl{display:grid;grid-template-columns:4.8em minmax(0,1fr) 5.6em;align-items:center;gap:8px;font-size:12.5px;font-weight:800;color:var(--ink-2)}
+.ctl input[type=range]{width:100%;accent-color:var(--chap);min-width:0;height:28px}
+.ctl output{font:700 15px var(--f-num);white-space:nowrap;color:var(--ink);text-align:right}
+table.rec{width:100%;border-collapse:collapse;font-size:13px}
+table.rec th{font-size:11px;color:var(--ink-3);text-align:left;font-weight:800;padding:4px;border-bottom:2px solid var(--line);white-space:nowrap}
+table.rec td{padding:5px 4px;border-bottom:1.5px solid var(--line);vertical-align:middle}
+table.rec td.v{font:700 15px var(--f-num);white-space:nowrap;font-variant-numeric:tabular-nums}
+table.rec tr.tap{cursor:pointer}
+table.rec tr.tap:hover td{background:var(--panel2)}
+table.rec tr.on td{background:#F0FBF6}
+table.rec td .pin{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;border:2px solid var(--gline);background:#fff;font-size:11px;font-weight:800}
+table.rec tr.on td .pin{background:var(--chap);color:#fff}
+.tw{overflow-x:auto}
+.formula{font:700 15px/1.6 var(--f-num);background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:6px 10px;text-align:center}
+.formula small{display:block;font:700 11.5px var(--f-body);color:var(--ink-3)}
+.notes{margin:0;padding-left:1.25em;font-size:14px;line-height:1.8}
+.notes li+li{margin-top:4px}
+.notes b{font-weight:800}
+
+/* まとめ */
+.stars{display:flex;justify-content:center;gap:8px}
+.stars svg{width:54px;height:54px}
+.stars svg.off{opacity:.18}
+/* メニュー */
+.list{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.case{display:flex;align-items:center;gap:11px;padding:10px 12px 10px 10px;background:#fff;border:3px solid var(--gline);border-left:9px solid var(--chap);border-radius:16px;box-shadow:0 4px 0 var(--glip);text-align:left;width:100%}
+.case:active{transform:translateY(4px);box-shadow:none}
+.case .cthumb{flex:none;width:66px;height:52px;border-radius:10px;border:2px solid var(--line);background:#fff;overflow:hidden}
+.case .cthumb svg{display:block;width:100%;height:100%}
+.case .tx{flex:1;min-width:0}
+.case .tx i{display:block;font-style:normal;font-size:11px;font-weight:800;color:var(--chap)}
+.case .tx b{display:block;font-size:15.5px;line-height:1.35}
+.case .tx small{display:block;font-size:12px;color:var(--ink-3);font-weight:700;line-height:1.5}
+.case .st{flex:none;display:flex;gap:1px}
+.case .st svg{width:16px;height:16px}
+.case .st svg.off{opacity:.2}
+.sec-h{display:flex;align-items:center;gap:8px;margin-top:22px;font-size:15px;color:#fff;background:#0B9B6E;border:3px solid var(--gline);border-radius:16px;padding:6px 12px;box-shadow:0 4px 0 rgba(46,37,69,.22);text-shadow:0 1px 0 rgba(46,37,69,.35)}
+.home-hero{position:relative;margin-top:14px;padding:14px 112px 14px 16px;background:#fff;border:3px solid var(--gline);border-radius:22px;box-shadow:0 5px 0 var(--glip);overflow:hidden;min-height:140px}
+.home-hero .ey{font:400 15px/1.2 var(--f-logo);color:#0B9B6E}
+.home-hero h1{font-size:24px;margin-top:2px}
+.home-hero p{color:var(--ink-2);margin:6px 0 0;font-size:13.5px;line-height:1.6}
+.home-hero img{position:absolute;right:4px;bottom:-34px;height:180px;width:auto;pointer-events:none}
+/* 図鑑 */
+.zgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-top:14px}
+.zcard{background:#fff;border:3px solid var(--gline);border-top:8px solid var(--zc);border-radius:16px;box-shadow:0 4px 0 var(--glip);padding:10px 12px;min-width:0}
+.zcard h3{font-size:16px}
+.zcard .zsh{display:inline-block;font-size:11.5px;font-weight:800;color:#fff;background:var(--zc);border-radius:999px;padding:0 9px;margin:4px 0 6px;border:1.5px solid var(--gline)}
+.zcard svg{display:block;width:100%;height:auto;border:2px solid var(--line);border-radius:10px}
+.zcard dl{margin:8px 0 0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 8px;font-size:12.5px;line-height:1.55}
+.zcard dt{font-weight:800;color:var(--ink-3);white-space:nowrap}
+.zcard dd{margin:0}
+.seg{display:flex;flex-wrap:wrap;gap:4px;background:#F3E6EC;border:2.5px solid var(--gline);border-radius:14px;padding:3px}
+.seg button{flex:1;border:0;background:transparent;border-radius:10px;padding:4px 8px;font-weight:800;font-size:13.5px;color:var(--ink-2);white-space:nowrap}
+.seg button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 2px 0 var(--glip);outline:2px solid var(--gline)}
+.clues{display:flex;flex-wrap:wrap;gap:6px}
+.clue{font-size:12.5px;font-weight:800;background:#fff;border:2px solid var(--gline);border-radius:999px;padding:2px 10px;line-height:1.5}
+.clue em{font-style:normal;color:var(--ink-3);font-size:11px;margin-right:4px}
+.toc{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px}
+.toc a{display:flex;align-items:center;gap:7px;text-decoration:none;color:var(--ink);background:#fff;border:2.5px solid var(--gline);border-radius:12px;padding:4px 9px;font-size:12.5px;font-weight:800;box-shadow:0 2px 0 var(--glip);min-width:0}
+.toc a b{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;background:var(--chap);color:#fff;font-size:12px}
+.isec{scroll-margin-top:calc(80px + env(safe-area-inset-top,0px))}
+.isec h2{margin-bottom:6px}
+.isec p{margin:8px 0;font-size:14.5px;line-height:1.85}
+.isec .notes{margin:8px 0}
+.isec .formula{margin:10px 0}
+.cap{font-size:12px!important;color:var(--ink-3);font-weight:700;line-height:1.6!important;margin:4px 0 8px!important}
+.case .cthumb svg{display:block}
+dl.gloss{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 12px;margin:8px 0 0;font-size:13.5px;line-height:1.6}
+dl.gloss dt{font-weight:800;white-space:nowrap}
+dl.gloss dd{margin:0;color:var(--ink-2)}
+@media(max-width:420px){dl.gloss{grid-template-columns:1fr;gap:0}dl.gloss dd{margin-bottom:6px}}
+.foot{font-size:11.5px;color:var(--ink-3);font-weight:700;line-height:1.6;margin-top:18px}
+/* 演出 */
+#fx{position:fixed;inset:0;pointer-events:none;z-index:120;overflow:hidden}
+#fx i{position:absolute;width:9px;height:14px;border-radius:2px;animation:fall 1.5s cubic-bezier(.2,.6,.5,1) forwards}
+@keyframes fall{0%{transform:translate3d(0,0,0) rotate(0);opacity:1}100%{transform:translate3d(var(--dx),var(--dy),0) rotate(var(--rot));opacity:0}}
+.toast{position:fixed;left:50%;bottom:calc(150px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:130;pointer-events:none;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 32px);background:linear-gradient(135deg,#3DD6A0,#5B7CFA);color:#fff;font-weight:800;font-size:15px;line-height:1.35;border:3px solid var(--gline);padding:6px 18px 6px 6px;border-radius:999px;box-shadow:0 10px 30px rgba(60,90,160,.35);animation:toast 2.4s ease-out forwards;text-shadow:0 2px 0 rgba(46,37,69,.35)}
+.toast .tf{width:42px;height:42px;border-radius:50%;background:#E8FBF3;overflow:hidden;flex:none;border:2px solid var(--gline)}
+.toast .tf img{display:block;width:100%;height:100%;object-fit:cover}
+@keyframes toast{0%{opacity:0;transform:translate(-50%,10px) scale(.9)}12%{opacity:1;transform:translate(-50%,0)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-10px)}}
+.puku{position:fixed;right:max(10px,env(safe-area-inset-right,0px));bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:110;width:86px;pointer-events:none;filter:drop-shadow(0 6px 8px rgba(60,30,80,.28));animation:pukuIn 1.6s cubic-bezier(.2,1.3,.5,1) forwards}
+.puku img{display:block;width:100%;height:auto}
+@keyframes pukuIn{0%{opacity:0;transform:translateY(40px) scale(.7)}14%{opacity:1;transform:none}82%{opacity:1}100%{opacity:0;transform:translateY(16px) scale(.92)}}
+.nextbar{display:flex;justify-content:flex-end;gap:8px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}#fx{display:none}.toast,.puku{opacity:1}}
+</style>
+
+<div id="app"></div>
+<div id="fx" aria-hidden="true"></div>
+
+<script src="assets/sound.js"></script>
+<script src="assets/bgm.js"></script>
+<script>
+(() => {
+"use strict";
+const $ = (s, el=document) => el.querySelector(s);
+const $$ = (s, el=document) => Array.from(el.querySelectorAll(s));
+const store = {
+  get(k, d){ try{ const v = localStorage.getItem("grow:"+k); return v==null ? d : JSON.parse(v); }catch(e){ return d; } },
+  set(k, v){ try{ localStorage.setItem("grow:"+k, JSON.stringify(v)); }catch(e){} }
+};
+const SND = window.VentSound || { play(){}, enabled(){ return false; }, setEnabled(){} };
+const BGM = window.VentBGM || { want(){}, jingle(){ return false; }, refresh(){} };
+const sfx = (n) => { try{ SND.play(n); }catch(e){} };
+const ART = (n) => `assets/${n}.png`;
+const reduced = () => { try{ return matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){ return false; } };
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const lerp = (a,b,t) => a + (b-a)*t;
+const r1 = (v) => Math.round(v*10)/10;
+const f1 = (v) => (Math.round(v*10)/10).toFixed(1);
+const sgn = (v) => (v>=0?"+":"−") + Math.abs(v).toFixed(1);
+function ageJ(a){ let y=Math.floor(a+1e-6), m=Math.round((a-y)*12); if(m===12){y++;m=0;} return m? `${y}歳${m}か月` : `${y}歳`; }
+function rng(seed){ let s = seed>>>0 || 1; return () => { s = (s*1664525 + 1013904223)>>>0; return s/4294967296; }; }
+
+/* =====================================================================
+   日本人小児の身長・体重の基準（平均とSD）
+   2000年度の乳幼児身体発育調査と学校保健統計をもとにした、教材用の近似値。
+   学校の値は年度の初めの年齢（例: 6歳＝6歳0か月〜6歳11か月）なので、平均の年齢として x.5 歳に置く。
+   体重は分布が右に偏るので、+側のSDを1.15倍、−側を0.75倍にして近似する。
+   実際の診療では、日本小児内分泌学会の成長曲線と計算ツールを使う。
+   ===================================================================== */
+const AGES=[0,0.5,1,1.5,2,3,4,5,6.5,7.5,8.5,9.5,10.5,11.5,12.5,13.5,14.5,15.5,16.5,17.5];
+const REF={
+ m:{h:[49.0,67.6,74.9,81.0,86.6,94.1,101.3,107.9,116.7,122.5,128.1,133.6,139.1,145.3,152.9,160.0,165.5,168.6,170.0,170.9],
+    hs:[2.1,2.3,2.6,2.9,3.3,3.6,4.0,4.3,4.9,5.2,5.4,5.7,6.1,7.0,7.9,7.5,6.6,5.9,5.8,5.8],
+    w:[3.0,7.9,9.3,10.5,12.0,14.1,16.0,18.0,21.8,24.4,27.6,31.1,34.6,39.0,44.9,50.0,55.1,59.8,61.6,63.0],
+    ws:[0.4,0.9,1.0,1.1,1.3,1.6,1.9,2.3,3.6,4.3,5.3,6.3,7.3,8.3,9.4,9.6,9.9,10.5,10.4,10.6]},
+ f:{h:[48.4,66.0,73.3,79.6,85.3,93.1,100.4,107.0,115.8,121.7,127.5,133.5,140.3,146.9,152.1,155.2,156.8,157.3,157.7,158.1],
+    hs:[2.0,2.3,2.6,2.9,3.3,3.6,4.0,4.3,4.9,5.1,5.4,6.0,6.6,6.6,5.8,5.3,5.2,5.3,5.3,5.3],
+    w:[2.9,7.4,8.7,9.9,11.4,13.6,15.6,17.6,21.3,23.9,27.0,30.5,34.5,39.5,44.0,47.5,50.0,51.5,52.5,53.0],
+    ws:[0.4,0.8,0.9,1.0,1.3,1.6,1.9,2.3,3.5,4.1,4.9,5.8,6.8,7.6,7.9,7.8,7.6,7.8,7.8,8.0]}
+};
+/* 単調な3次補間（Fritsch–Carlson）。平均の曲線をなめらかにする。SDは直線で補間。 */
+function mono(xs, ys){
+  const n=xs.length, d=[], m=new Array(n);
+  for(let i=0;i<n-1;i++) d.push((ys[i+1]-ys[i])/(xs[i+1]-xs[i]));
+  m[0]=d[0]; m[n-1]=d[n-2];
+  for(let i=1;i<n-1;i++) m[i] = d[i-1]*d[i]<=0 ? 0 : (d[i-1]+d[i])/2;
+  for(let i=0;i<n-1;i++){ if(d[i]===0){m[i]=m[i+1]=0;continue;} const a=m[i]/d[i], b=m[i+1]/d[i], s=a*a+b*b; if(s>9){ const t=3/Math.sqrt(s); m[i]=t*a*d[i]; m[i+1]=t*b*d[i]; } }
+  return (x) => { x=clamp(x,xs[0],xs[n-1]); let i=0; while(i<n-2 && x>xs[i+1]) i++;
+    const h=xs[i+1]-xs[i], t=(x-xs[i])/h, t2=t*t, t3=t2*t;
+    return (2*t3-3*t2+1)*ys[i] + (t3-2*t2+t)*h*m[i] + (-2*t3+3*t2)*ys[i+1] + (t3-t2)*h*m[i+1]; };
+}
+function linear(xs, ys){ return (x)=>{ x=clamp(x,xs[0],xs[xs.length-1]); let i=0; while(i<xs.length-2 && x>xs[i+1]) i++; return lerp(ys[i],ys[i+1],(x-xs[i])/(xs[i+1]-xs[i])); }; }
+const FN={}; for(const s of ["m","f"]) FN[s]={h:mono(AGES,REF[s].h), hs:linear(AGES,REF[s].hs), w:mono(AGES,REF[s].w), ws:linear(AGES,REF[s].ws)};
+const Hm=(sx,a)=>FN[sx].h(a), Hsd=(sx,a)=>FN[sx].hs(a);
+const hAt=(sx,a,s)=>Hm(sx,a)+s*Hsd(sx,a);
+const sdsH=(sx,a,h)=>(h-Hm(sx,a))/Hsd(sx,a);
+const wAt=(sx,a,s)=>FN[sx].w(a)+s*FN[sx].ws(a)*(s>0?1.15:0.75);
+const sdsW=(sx,a,w)=>{ const m=FN[sx].w(a), d=FN[sx].ws(a); return w>=m ? (w-m)/(d*1.15) : (w-m)/(d*0.75); };
+const meanVel=(sx,a)=>(Hm(sx,a+0.25)-Hm(sx,a-0.25))/0.5;
+const ADULT={m:{h:170.9,sd:5.8}, f:{h:158.1,sd:5.3}};
+/* 目標身長（両親の身長から）。日本では＋2cmの補正を足す式もある。ここでは基本の式。幅はおよそ±8cm。 */
+const target=(sx,fa,mo)=> sx==="m" ? (fa+mo+13)/2 : (fa+mo-13)/2;
+/* 骨年齢でみたSDSを、最終身長までそのまま保つと考えたときの予測（教材用の単純化）。 */
+const predAdult=(sx,ba,h)=>{ const s=sdsH(sx,ba,h); return ADULT[sx].h + s*ADULT[sx].sd; };
+/* 記録をSDSから作る。[年齢, 身長SDS, 体重SDS] */
+const mkRec=(sx,rows)=>rows.map(([a,s,ws])=>({a, h:r1(hAt(sx,a,s)), w: ws==null? null : r1(wAt(sx,a,ws))}));
+
+/* 時間を進める模型: 身長＝骨年齢での平均＋s×骨年齢でのSD。骨年齢の進み方とsの動きで成長を描く。 */
+function simulate(sx, a0, ba0, s0, rule){
+  const out=[]; let a=a0, ba=ba0, s=s0, h=hAt(sx,ba0,s0); const dt=0.05;
+  for(let i=0;i<800;i++){
+    const hh=Math.max(h, hAt(sx,Math.min(ba,17.5),s)); h=hh; out.push({a,ba,h});
+    if(ba>=17.5 || a>=26) break;
+    const r=rule(a,ba,s); ba+=r.ba*dt; s+=r.s*dt; if(r.floor!=null) s=Math.max(s,r.floor); if(r.cap!=null) s=Math.min(s,r.cap); a+=dt;
+  }
+  return {path:out, final:out[out.length-1].h, endAge:out[out.length-1].a};
+}
+
+/* =====================================================================
+   成長曲線の描画
+   ===================================================================== */
+const SDL=[{s:2,c:"var(--sd2)",w:1.8,l:"+2SD"},{s:1,c:"var(--sd1)",w:1.1,l:"+1"},{s:0,c:"var(--sd0)",w:2.4,l:"0SD"},{s:-1,c:"var(--sd1)",w:1.1,l:"−1"},{s:-2,c:"var(--sd2)",w:1.8,l:"−2SD"},{s:-2.5,c:"var(--sd2)",w:1.2,l:"−2.5",dash:"4 3"},{s:-3,c:"var(--sd1)",w:1,l:"−3",dash:"2 3"}];
+function niceStep(span){ return span>100?20: span>45?10: 5; }
+class Chart{
+  constructor(o){ this.o=Object.assign({sex:"m",x:[0,18],y:[40,180],W:360,H:250,weight:false,wy:null,pts:[],lines:[],bands:[],marks:[],ghost:null,small:false},o); this.el=document.createElement("div"); this.el.className="gwrap"; this.drag=null; this.draw(); }
+  set(p){ Object.assign(this.o,p); this.draw(); }
+  geo(){ const o=this.o, L=o.small?4:30, R=o.small?4:36, T=o.small?4:8, B=o.small?4:20; return {L,R,T,B,W:o.W,H:o.H,pw:o.W-L-R,ph:o.H-T-B}; }
+  X(a){ const g=this.geo(), o=this.o; return g.L + (a-o.x[0])/(o.x[1]-o.x[0])*g.pw; }
+  Y(h,yr,H){ const g=this.geo(), o=this.o; yr=yr||o.y; const hh=H||g.ph; return g.T + (1-(h-yr[0])/(yr[1]-yr[0]))*hh; }
+  svgHeight(){ return this.o.H; }
+  draw(){
+    const o=this.o, g=this.geo(), sx=o.sex;
+    const step=0.1, xs=[]; for(let a=o.x[0]; a<=o.x[1]+1e-6; a+=step) xs.push(+a.toFixed(3));
+    const path=(fn)=>xs.map((a,i)=>(i?"L":"M")+this.X(a).toFixed(1)+" "+this.Y(fn(a)).toFixed(1)).join("");
+    let s=`<svg class="gchart" viewBox="0 0 ${g.W} ${g.H}" role="img" aria-label="成長曲線（身長）">`;
+    s+=`<defs><clipPath id="clp${this.uid||(this.uid=Math.random().toString(36).slice(2,7))}"><rect x="${g.L}" y="${g.T}" width="${g.pw}" height="${g.ph}"/></clipPath></defs>`;
+    s+=`<rect x="${g.L}" y="${g.T}" width="${g.pw}" height="${g.ph}" fill="#fff"/>`;
+    s+=`<g clip-path="url(#clp${this.uid})">`;
+    // 帯: -2SD より下、+2SD より上
+    const up=xs.map(a=>[this.X(a),this.Y(hAt(sx,a,2))]), lo=xs.map(a=>[this.X(a),this.Y(hAt(sx,a,-2))]);
+    s+=`<path d="M${g.L} ${g.T+g.ph} ${lo.map(p=>"L"+p[0].toFixed(1)+" "+p[1].toFixed(1)).join("")} L${g.L+g.pw} ${g.T+g.ph}Z" fill="var(--low)"/>`;
+    s+=`<path d="M${g.L} ${g.T} ${up.map(p=>"L"+p[0].toFixed(1)+" "+p[1].toFixed(1)).join("")} L${g.L+g.pw} ${g.T}Z" fill="var(--high)"/>`;
+    if(!o.small){ // 目盛り
+      const ys=niceStep(o.y[1]-o.y[0]);
+      for(let h=Math.ceil(o.y[0]/ys)*ys; h<=o.y[1]; h+=ys) s+=`<line x1="${g.L}" x2="${g.L+g.pw}" y1="${this.Y(h)}" y2="${this.Y(h)}" stroke="var(--grid)" stroke-width="1"/>`;
+      const xstep=(o.x[1]-o.x[0])>8?1:0.5;
+      for(let a=Math.ceil(o.x[0]/xstep)*xstep; a<=o.x[1]; a+=xstep) s+=`<line y1="${g.T}" y2="${g.T+g.ph}" x1="${this.X(a)}" x2="${this.X(a)}" stroke="var(--grid)" stroke-width="1"/>`;
+    }
+    for(const l of SDL) s+=`<path d="${path(a=>hAt(sx,a,l.s))}" fill="none" stroke="${l.c}" stroke-width="${o.small?l.w*.8:l.w}" ${l.dash?`stroke-dasharray="${l.dash}"`:""}/>`;
+    for(const b of o.bands){ const x=this.X(b.a), w=b.w||10; s+=`<rect x="${x-w/2}" y="${this.Y(b.h1)}" width="${w}" height="${this.Y(b.h0)-this.Y(b.h1)}" rx="4" fill="${b.fill||"#FFC53D"}" fill-opacity=".55" stroke="var(--gline)" stroke-width="1.5"/>`; if(b.mid!=null) s+=`<line x1="${x-w/2-3}" x2="${x+w/2+3}" y1="${this.Y(b.mid)}" y2="${this.Y(b.mid)}" stroke="var(--gline)" stroke-width="2.5"/>`; }
+    for(const m of o.marks){ const x=this.X(m.a); s+=`<line x1="${x}" x2="${x}" y1="${g.T}" y2="${g.T+g.ph}" stroke="${m.c||"var(--chap)"}" stroke-width="2" stroke-dasharray="5 4"/>`; if(m.l) s+=`<text x="${x+3}" y="${g.T+11}" font-size="10" fill="${m.c||"var(--chap)"}" style="font-family:var(--f-body);font-weight:800">${m.l}</text>`; }
+    for(const ln of o.lines){ if(!ln.pts.length) continue; s+=`<path d="${ln.pts.map((p,i)=>(i?"L":"M")+this.X(p[0]).toFixed(1)+" "+this.Y(p[1]).toFixed(1)).join("")}" fill="none" stroke="${ln.c||"var(--chap)"}" stroke-width="${ln.w||2.5}" ${ln.dash?`stroke-dasharray="${ln.dash}"`:""} stroke-linecap="round" stroke-linejoin="round"/>`; if(ln.end){ const p=ln.pts[ln.pts.length-1]; s+=`<circle cx="${this.X(p[0])}" cy="${this.Y(p[1])}" r="4.5" fill="${ln.c||"var(--chap)"}" stroke="var(--gline)" stroke-width="1.5"/>`; } }
+    // 子どもの線と点
+    const pts=o.pts.filter(p=>p.h!=null && p.a>=o.x[0]-0.01 && p.a<=o.x[1]+0.01);
+    if(pts.length>1 && !o.noLink){ const sorted=pts.filter(p=>!p.free).slice().sort((a,b)=>a.a-b.a); s+=`<path d="${sorted.map((p,i)=>(i?"L":"M")+this.X(p.a).toFixed(1)+" "+this.Y(p.h).toFixed(1)).join("")}" fill="none" stroke="var(--gline)" stroke-width="${o.small?1.6:2}" stroke-linejoin="round"/>`; }
+    if(o.ghost){ const gh=o.ghost, x0=this.X(gh.from), x1=this.X(gh.a), y=this.Y(gh.h);
+      if(gh.chan) s+=`<path d="${gh.chan.map((p,i)=>(i?"L":"M")+this.X(p[0]).toFixed(1)+" "+this.Y(p[1]).toFixed(1)).join("")}" fill="none" stroke="var(--blue)" stroke-width="2" stroke-dasharray="3 3"/>`;
+      s+=`<line x1="${x0}" x2="${x1}" y1="${y}" y2="${y}" stroke="var(--blue)" stroke-width="2.5" stroke-dasharray="4 3"/>`;
+    }
+    s+=`</g>`;
+    pts.forEach((p)=>{ const i=o.pts.indexOf(p), cx=this.X(p.a), cy=this.Y(p.h), r=o.small?2.6:(p.drag?7.5:5);
+      s+=`<g class="${p.drag?"dp":""} ${p.pop?"pop":""}" data-i="${i}" style="transform-origin:${cx}px ${cy}px">${p.drag?`<circle cx="${cx}" cy="${cy}" r="18" fill="transparent"/>`:""}<circle cx="${cx}" cy="${cy}" r="${r}" fill="${p.c||(p.drag?"#FFC53D":"var(--chap)")}" stroke="var(--gline)" stroke-width="${o.small?1.2:2}"/>${p.lab?`<text x="${cx}" y="${cy-11}" text-anchor="middle" font-size="10" fill="var(--ink)" style="font-family:var(--f-body);font-weight:800">${p.lab}</text>`:""}</g>`; p.pop=false; });
+    if(o.ghost){ const gh=o.ghost; s+=`<g class="${gh.drag?"dp":""}" data-gh="1"><circle cx="${this.X(gh.a)}" cy="${this.Y(gh.h)}" r="16" fill="transparent"/><circle cx="${this.X(gh.a)}" cy="${this.Y(gh.h)}" r="7.5" fill="#fff" stroke="var(--blue)" stroke-width="3"/><text x="${this.X(gh.a)}" y="${this.Y(gh.h)+20}" text-anchor="middle" font-size="10" fill="var(--blue)" style="font-family:var(--f-body);font-weight:800">骨年齢</text></g>`; }
+    if(!o.small){
+      // 軸の数字
+      const ys=niceStep(o.y[1]-o.y[0]);
+      for(let h=Math.ceil(o.y[0]/ys)*ys; h<=o.y[1]; h+=ys){ if(this.Y(h)<g.T+9) continue; s+=`<text class="ax" x="${g.L-4}" y="${this.Y(h)+3}" text-anchor="end">${h}</text>`; }
+      const span=o.x[1]-o.x[0], xl=span>12?2:1;
+      for(let a=Math.ceil(o.x[0]/xl)*xl; a<=o.x[1]+1e-6; a+=xl) s+=`<text class="ax" x="${this.X(a)}" y="${g.T+g.ph+13}" text-anchor="middle">${a}</text>`;
+      s+=`<text class="ax" x="${g.L-4}" y="${g.T+g.ph+13}" text-anchor="end">歳</text><text class="ax" x="${g.L-4}" y="${g.T-0}" text-anchor="end" dy="-1">cm</text>`;
+      // SD のラベル（右端）
+      const xr=o.x[1]; let lastY=-99;
+      for(const l of SDL){ const y=this.Y(hAt(sx,xr,l.s)); if(y<g.T-2||y>g.T+g.ph+2||Math.abs(y-lastY)<9) continue; lastY=y; s+=`<text class="sdl" x="${g.L+g.pw+3}" y="${y+3}" fill="${l.c}">${l.l}</text>`; }
+      s+=`<rect x="${g.L}" y="${g.T}" width="${g.pw}" height="${g.ph}" fill="none" stroke="var(--gline)" stroke-width="2" rx="2"/>`;
+    }
+    s+=`</svg>`;
+    if(o.weight && !o.small) s+=this.weightSVG();
+    this.el.innerHTML=s;
+    this.bind();
+  }
+  weightSVG(){
+    const o=this.o, sx=o.sex, g=this.geo(), H=96, T=8, B=18, ph=H-T-B;
+    const pts=o.pts.filter(p=>p.w!=null);
+    let lo=Infinity, hi=-Infinity; const xs=[]; for(let a=o.x[0]; a<=o.x[1]+1e-6; a+=0.1) xs.push(a);
+    xs.forEach(a=>{ lo=Math.min(lo,wAt(sx,a,-2)); hi=Math.max(hi,wAt(sx,a,2)); }); pts.forEach(p=>{lo=Math.min(lo,p.w);hi=Math.max(hi,p.w);});
+    const st=hi-lo>60?20:hi-lo>25?10:5; lo=Math.floor(lo/st)*st; hi=Math.ceil(hi/st)*st;
+    const Y=(w)=>T+(1-(w-lo)/(hi-lo))*ph;
+    const path=(fn)=>xs.map((a,i)=>(i?"L":"M")+this.X(a).toFixed(1)+" "+Y(fn(a)).toFixed(1)).join("");
+    let s=`<div class="wlabel">体重（kg）</div><svg class="gchart" viewBox="0 0 ${g.W} ${H}" role="img" aria-label="成長曲線（体重）"><rect x="${g.L}" y="${T}" width="${g.pw}" height="${ph}" fill="#fff"/>`;
+    for(let w=lo; w<=hi; w+=st) s+=`<line x1="${g.L}" x2="${g.L+g.pw}" y1="${Y(w)}" y2="${Y(w)}" stroke="var(--grid)"/><text class="ax" x="${g.L-4}" y="${Y(w)+3}" text-anchor="end">${w}</text>`;
+    for(const sd of [{s:2,c:"var(--sd2)",w:1.4},{s:0,c:"var(--sd0)",w:2},{s:-2,c:"var(--sd2)",w:1.4}]) s+=`<path d="${path(a=>wAt(sx,a,sd.s))}" fill="none" stroke="${sd.c}" stroke-width="${sd.w}"/>`;
+    if(pts.length>1) s+=`<path d="${pts.slice().sort((a,b)=>a.a-b.a).map((p,i)=>(i?"L":"M")+this.X(p.a).toFixed(1)+" "+Y(p.w).toFixed(1)).join("")}" fill="none" stroke="var(--gline)" stroke-width="2"/>`;
+    pts.forEach(p=>{ s+=`<rect x="${this.X(p.a)-4.5}" y="${Y(p.w)-4.5}" width="9" height="9" rx="2" fill="#FFC53D" stroke="var(--gline)" stroke-width="2"/>`; });
+    const span=o.x[1]-o.x[0], xl=span>12?2:1;
+    for(let a=Math.ceil(o.x[0]/xl)*xl; a<=o.x[1]+1e-6; a+=xl) s+=`<text class="ax" x="${this.X(a)}" y="${T+ph+13}" text-anchor="middle">${a}</text>`;
+    const xr=o.x[1]; [["+2SD",2],["0SD",0],["−2SD",-2]].forEach(([l,v])=>{ s+=`<text class="sdl" x="${g.L+g.pw+3}" y="${Y(wAt(sx,xr,v))+3}" fill="${v?"var(--sd2)":"var(--sd0)"}">${l}</text>`; });
+    s+=`<rect x="${g.L}" y="${T}" width="${g.pw}" height="${ph}" fill="none" stroke="var(--gline)" stroke-width="2" rx="2"/></svg>`;
+    return s;
+  }
+  bind(){
+    const svg=this.el.querySelector("svg"); if(!svg) return;
+    const toData=(e)=>{ const pt=svg.createSVGPoint(); pt.x=e.clientX; pt.y=e.clientY; const m=svg.getScreenCTM(); if(!m) return null; const q=pt.matrixTransform(m.inverse()); const g=this.geo(), o=this.o;
+      return { a: o.x[0]+(q.x-g.L)/g.pw*(o.x[1]-o.x[0]), h: o.y[0]+(1-(q.y-g.T)/g.ph)*(o.y[1]-o.y[0]) }; };
+    svg.onpointerdown=(e)=>{ const t=e.target.closest(".dp"); if(!t) return; e.preventDefault();
+      this.drag = t.dataset.gh ? {gh:true} : {i:+t.dataset.i}; try{ svg.setPointerCapture(e.pointerId); }catch(_){} this.lastTick=0; };
+    svg.onpointermove=(e)=>{ if(!this.drag) return; const d=toData(e); if(!d) return; const o=this.o;
+      if(this.drag.gh){ const gh=o.ghost; gh.a=clamp(d.a, gh.min??o.x[0], gh.max??o.x[1]); this.o.onGhost&&this.o.onGhost(gh); }
+      else { const p=o.pts[this.drag.i]; if(!p) return;
+        if(p.drag.includes("x")) p.a=r1(clamp(d.a, p.amin??o.x[0], p.amax??o.x[1]));
+        if(p.drag.includes("y")){ const nh=r1(clamp(d.h, p.hmin??o.y[0], p.hmax??o.y[1])); if(Math.abs(nh-(this.lastH??nh))>=0.5){ sfx("tick"); this.lastH=nh; } p.h=nh; if(this.lastH==null) this.lastH=nh; }
+        this.o.onDrag&&this.o.onDrag(p, this.drag.i); }
+      this.draw(); this.restore(e); };
+    const end=(e)=>{ if(!this.drag) return; this.drag=null; this.lastH=null; this.o.onDrop&&this.o.onDrop(); };
+    svg.onpointerup=end; svg.onpointercancel=end;
+  }
+  restore(e){ /* 描き直したあとも pointer capture は svg 要素に残る（svg 自体は置き換えない） */ }
+}
+/* svg 自体を置き換えると capture が切れるので、svg の中身だけを入れ替える版にする */
+Chart.prototype.draw = (function(orig){ return function(){
+  const keep=this.drag && this.el.querySelector("svg.gchart");
+  if(!keep) return orig.call(this);
+  const tmp=document.createElement("div"); const saveBind=this.bind; this.bind=()=>{}; const el=this.el; this.el=tmp; orig.call(this); this.el=el; this.bind=saveBind;
+  const svgs=$$("svg.gchart", el), nsv=$$("svg.gchart", tmp);
+  svgs.forEach((s,i)=>{ if(nsv[i]) s.innerHTML=nsv[i].innerHTML; });
+}; })(Chart.prototype.draw);
+
+/* ミニチャート（一覧・図鑑・選択肢用）。SVG文字列を返す。 */
+function miniChart(sx, pts, opt){ opt=opt||{}; const c=new Chart({sex:sx,x:opt.x||[0,18],y:opt.y||(sx==="m"?[40,190]:[40,180]),W:opt.W||180,H:opt.H||120,small:true,pts:pts.map(p=>({a:p.a,h:p.h,c:opt.pc})),lines:opt.lines||[],noLink:false}); return c.el.innerHTML; }
+
+/* =====================================================================
+   顔（SVGの似顔）
+   ===================================================================== */
+function faceSVG(sx, opt){ opt=opt||{}; const hair=opt.hair||"#3A2E4A", skin="#FFE1CC";
+  const girl = sx==="f";
+  return `<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="${opt.bg||(girl?"#FFE9F0":"#E6F0FF")}"/>
+  ${girl?`<path d="M12 34c-3-14 6-24 18-24s21 10 18 24l-3 14H15z" fill="${hair}"/>`:""}
+  <ellipse cx="30" cy="34" rx="15" ry="16" fill="${skin}" stroke="#2E2545" stroke-width="2"/>
+  <path d="${girl?"M15 30c1-10 7-15 15-15s14 5 15 15c-6-2-10-6-12-10-3 5-10 9-18 10z":"M15 31c0-11 6-17 15-17s15 6 15 17c-3-3-6-7-7-10-4 4-13 7-23 10z"}" fill="${hair}"/>
+  ${girl?`<circle cx="44" cy="20" r="4" fill="#FF7FA4" stroke="#2E2545" stroke-width="1.5"/>`:""}
+  <circle cx="24" cy="36" r="2.2" fill="#2E2545"/><circle cx="36" cy="36" r="2.2" fill="#2E2545"/>
+  <ellipse cx="20" cy="41" rx="3" ry="1.8" fill="#FFB3C1" opacity=".8"/><ellipse cx="40" cy="41" rx="3" ry="1.8" fill="#FFB3C1" opacity=".8"/>
+  <path d="${opt.sad?"M26 45q4-3 8 0":"M26 43q4 4 8 0"}" fill="none" stroke="#2E2545" stroke-width="2" stroke-linecap="round"/>
+  <rect x="18" y="49" width="24" height="12" rx="6" fill="${opt.shirt||(girl?"#FF9FB8":"#7FA0FF")}" stroke="#2E2545" stroke-width="2"/></svg>`; }
+
+/* =====================================================================
+   症例
+   ===================================================================== */
+const P = { // 記録（SDSから作る）
+  fss: mkRec("m",[[0,0.2,0.1],[1,-1.2,-0.8],[2,-1.8,-1.2],[3,-2.05,-1.3],[4,-2.15,-1.3],[5,-2.2,-1.3],[6.5,-2.2,-1.3],[7.5,-2.25,-1.35],[8+2/12,-2.2,-1.3]]),
+  ghd: mkRec("m",[[0,-0.1,0],[1,-0.4,-0.3],[2,-0.6,-0.3],[3,-0.9,-0.3],[4,-1.5,-0.35],[5,-2.0,-0.4],[6.5,-2.6,-0.5]]),
+  hypo: mkRec("f",[[0,0,0],[1,0.1,0],[3,0.1,0.1],[5,0.1,0.1],[6.5,0.1,0.1],[7.5,0.1,0.15],[8.5,-0.3,0.45],[9.5,-0.9,0.8],[10,-1.25,0.95]]),
+  turner: mkRec("f",[[0,-1.2,-0.6],[1,-1.3,-0.7],[2,-1.4,-0.7],[3,-1.6,-0.7],[4,-1.7,-0.7],[5,-1.9,-0.7],[6.5,-2.1,-0.7],[7.5,-2.3,-0.7],[8.5,-2.6,-0.75],[9,-2.7,-0.75]]),
+  cpp: mkRec("f",[[0,0,0],[1,0,0],[2,0,0],[3,0.1,0.1],[4,0.1,0.1],[5,0.2,0.2],[6,0.5,0.4],[6+8/12,1.1,0.7]])
+};
+/* 体質性成長遅延は骨年齢の遅れから作る（骨年齢でみた身長SDSはほぼ一定の+0.25） */
+P.cdgp = (()=>{ const delay=(a)=> a<2? a*0.5 : a<4? lerp(1.0,1.5,(a-2)/2) : a<8? lerp(1.5,1.7,(a-4)/4) : a<11? lerp(1.7,2.0,(a-8)/3) : lerp(2.0,2.5,(a-11)/2.5);
+  return [0,1,2,3,4,5,6.5,7.5,8.5,9.5,10.5,11.5,12.5,13.5].map(a=>{ const ba=a-delay(a); const h=r1(hAt("m",Math.max(ba,0),a<0.6?0:0.25)); return {a,h,w:r1(wAt("m",a, sdsH("m",a,h)*0.8))}; }); })();
+const last=(arr)=>arr[arr.length-1];
+
+const DOC = "いぶき先生";
+const CASES = [
+/* ---------------------------------------------------------------- */
+{ id:"basic", chap:"basic", no:"はじめの章", title:"成長曲線のよみかた", sub:"SDスコア・伸び・骨年齢・目標身長を手で動かして覚える",
+  pt:{name:"練習用のデータ", sex:"m", face:"mascot", info:"男の子のグラフで練習"},
+  view:{x:[2,18],y:[80,190]},
+  steps:[
+  {type:"talk", lines:[
+    ["doc","normal","ようこそ。ここでは、こどもの背の伸びを「成長曲線」に描いて読む練習をするよ。"],
+    ["doc","normal","曲線は、同じ年齢・同じ性別のこどもの平均（0SD）と、そこからのばらつき（±1SD、±2SD）を線にしたもの。"],
+    ["doc","think","1回の身長だけでは分からないことが、点をつないで「形」にすると見えてくる。まずはさわってみよう。"]]},
+  {type:"task", key:"sds", title:"SDスコアをさわる", lead:"8歳の男の子の点を上下にドラッグして、<b>−2SD の線</b>にのせよう。",
+    view:{x:[4,12],y:[95,155]},
+    pts:[{a:8,h:126,drag:"y",lab:"8歳"}],
+    read:(c)=>{ const p=c.o.pts[0], s=sdsH("m",p.a,p.h); return [["身長",f1(p.h),"cm"],["SDスコア",sgn(s),"SD",s<=-2?"lo":s>=2?"hi":""],["平均との差",sgn(p.h-Hm("m",p.a)),"cm"]]; },
+    goal:(c)=>Math.abs(sdsH("m",c.o.pts[0].a,c.o.pts[0].h)+2)<0.1,
+    goalText:"−2SD の線にのせる（±0.1SD）",
+    done:"それが<b>−2SD</b>。SDスコアは「平均から、その年齢のばらつき何個分はなれているか」。−2SD以下が<b>低身長</b>の目安で、100人に2〜3人。8歳では平均より約11cm低い位置になる。"},
+  {type:"task", key:"vel", title:"伸び（成長率）をさわる", lead:"4〜6歳は同じ曲線にのっている。<b>7歳の点</b>を動かして、6歳から<b>同じ曲線にのったまま</b>伸びるようにしよう。",
+    view:{x:[3,9],y:[90,130]},
+    pts:[{a:4,h:r1(hAt("m",4,-0.5))},{a:5,h:r1(hAt("m",5,-0.5))},{a:6,h:r1(hAt("m",6,-0.5))},{a:7,h:r1(hAt("m",7,-0.5))-3.5,drag:"y",lab:"7歳"}],
+    read:(c)=>{ const p=c.o.pts, v=p[3].h-p[2].h, ds=sdsH("m",7,p[3].h)-sdsH("m",6,p[2].h); return [["この1年の伸び",f1(v),"cm/年",v<4.3?"lo":""],["標準の伸び",f1(meanVel("m",6.5)),"cm/年"],["SDSの変化",sgn(ds),"SD",ds<-0.3?"lo":ds>0.3?"hi":"okc"]]; },
+    goal:(c)=>Math.abs(sdsH("m",7,c.o.pts[3].h)-sdsH("m",6,c.o.pts[2].h))<0.08,
+    goalText:"SDSの変化を 0 に近づける（±0.08）",
+    done:"この年齢では<b>1年に約5.5cm</b>伸びて、やっと同じ曲線にのったまま。伸びが足りないと点は線を<b>下に横切る</b>。高さよりも、<b>線を横切っているか</b>のほうが病気のサインとして大事。"},
+  {type:"ask", q:"6歳から7歳の1年で、3.5cmしか伸びなかった。どう考える？", opts:[
+    {t:"曲線を下に横切っている。伸びが落ちる原因をさがす", ok:2, fb:"そう。−2SDより上でも、曲線を下に横切るのは<b>成長率の低下</b>。成長ホルモン分泌不全、甲状腺機能低下、慢性の病気などを考える。"},
+    {t:"まだ−2SDより上なので、心配しなくてよい", ok:0, fb:"高さだけで判断すると見逃す。成長ホルモン分泌不全の診断の手引きでも、身長が−2SDより上でも<b>成長率の低下が2年以上続く</b>ことが入り口になる。"},
+    {t:"1回だけなので測りまちがい。もう測らない", ok:1, fb:"測りまちがいはありうるので測り直しは大事。でも、測るのをやめてはいけない。3〜6か月後にもう一度測って、形をたしかめる。"}]},
+  {type:"task", key:"ba", title:"骨年齢をさわる", lead:"10歳の男の子。手のX線で<b>骨年齢は8歳</b>。青い点を<b>左へドラッグ</b>して骨年齢の位置に置こう。",
+    view:{x:[6,18],y:[110,185]},
+    pts:[{a:10,h:r1(hAt("m",10,-2.3)),lab:"10歳"}],
+    ghost:{from:10,a:10,h:r1(hAt("m",10,-2.3)),drag:true,min:6,max:10,target:8},
+    read:(c)=>{ const p=c.o.pts[0], g=c.o.ghost; const s1=sdsH("m",p.a,p.h), s2=sdsH("m",g.a,p.h); return [["暦年齢でのSDS",sgn(s1),"SD",s1<=-2?"lo":""],["骨年齢でのSDS",sgn(s2),"SD",s2<=-2?"lo":s2>-1?"okc":""],["予測の最終身長",f1(ADULT.m.h+s2*ADULT.m.sd),"cm"]]; },
+    goal:(c)=>Math.abs(c.o.ghost.a-8)<0.15,
+    snap:(c)=>{ c.o.ghost.a=8; },
+    goalText:"骨年齢 8歳 の位置に置く",
+    done:"暦年齢では−2.3SDでも、<b>骨年齢でみると−0.6SD</b>くらい。骨の成熟が遅れている子は、まだ伸びる時間が残っている。逆に骨年齢が進んでいると、今は高くても早く伸び止まる。思春期早発で大事になる見方。"},
+  {type:"mph", key:"mph", title:"目標身長をさわる", sex:"m", fa:175, mo:155, view:{x:[6,18],y:[110,190]},
+    pts:[{a:8,h:r1(hAt("m",8,-0.2))},{a:9,h:r1(hAt("m",9,-0.2))},{a:10,h:r1(hAt("m",10,-0.2))}],
+    lead:"お父さん<b>175cm</b>、お母さん<b>155cm</b>。スライダーを合わせて、この子の<b>目標身長</b>を出そう。",
+    done:"男の子は（父＋母＋13）÷2、女の子は（父＋母−13）÷2。この子は<b>171cm</b>、幅はおよそ±8cm。曲線の行き先が、この幅に向かっているかを見る。日本では＋2cmの補正を足す式も使われる。"},
+  {type:"note", title:"4つのものさし", items:[
+    "<b>SDスコア</b>: 今の高さ。−2SD以下が低身長の目安（−2.5SD以下はさらに強く精査をすすめる）。",
+    "<b>成長率</b>: 線を横切っていないか。下に横切る＝伸びの低下、上に横切る＝伸びの加速（思春期早発など）。",
+    "<b>骨年齢</b>: 残りの伸びしろ。遅れていれば伸びる時間が残り、進んでいれば早く伸び止まる。",
+    "<b>目標身長</b>: 家族から見た行き先。曲線がその幅に向かっているか。",
+    "体重も同じ紙に描く。<b>身長だけ落ちて体重は保たれる</b>なら内分泌、<b>体重が先に落ちる</b>なら栄養や慢性の病気を考える。"]},
+  {type:"end"}
+]},
+/* ---------------------------------------------------------------- */
+{ id:"fss", chap:"fss", no:"症例1", title:"クラスでいちばん前のはるとくん", sub:"低いところを平行に走る曲線",
+  pt:{name:"はるとくん", sex:"m", age:8+2/12, info:"小学2年生"}, rec:P.fss, view:{x:[0,18],y:[40,185]},
+  steps:[
+  {type:"talk", lines:[
+    ["fam","","背の順でずっといちばん前なんです。小さすぎないか心配で…。"],
+    ["doc","normal","元気で、よく食べて、よく遊んでいるんですね。母子手帳と、学校の健診の記録を見せてください。"],
+    ["nar","","はるとくん（8歳2か月）。正期産、出生時の身長と体重はふつう。大きな病気はしていない。"]]},
+  {type:"plot", lead:"記録を<b>タップして</b>成長曲線に点を打とう。"},
+  {type:"ask", q:"このカーブの形は？", opts:[
+    {t:"低いところを、曲線と平行に走っている", ok:2, mini:"par", fb:"そう。生まれたときはふつうで、2〜3歳までに−2SD付近へ移り、そのあとは<b>平行</b>。伸びの速さは保たれている。"},
+    {t:"曲線を下に横切り続けている", ok:0, mini:"down", fb:"3歳以降のSDSはほぼ一定。下に横切ってはいない。点を2つずつ見くらべてみよう。"},
+    {t:"曲線を上に横切っている", ok:0, mini:"up", fb:"上に横切るのは、伸びが加速しているとき。思春期早発などで見る形。"}]},
+  {type:"mph", sex:"m", fa:161, mo:149, lead:"お父さん<b>161cm</b>、お母さん<b>149cm</b>。目標身長を出そう。",
+    done:"目標身長は<b>161.5cm</b>（幅はおよそ153〜170cm）。はるとくんの曲線（−2.2SD）をそのまま延ばすと最終身長は約158cm。<b>家族の行き先の幅に入っている</b>。"},
+  {type:"labs", title:"まず何を調べる？", lead:"−2SD以下なので、一度はスクリーニングをする。必要なものを選ぼう。", items:[
+    {n:"左手のX線（骨年齢）", why:"伸びしろを見る", v:"must", r:"骨年齢 8歳（暦年齢と同じ）"},
+    {n:"血算・生化学", why:"貧血・腎臓・肝臓", v:"must", r:"異常なし"},
+    {n:"TSH・FT4", why:"甲状腺", v:"must", r:"TSH 2.1 μIU/mL、FT4 1.2 ng/dL（正常）"},
+    {n:"IGF-1（ソマトメジンC）", why:"成長ホルモンの働きの目安", v:"must", r:"年齢・性別の基準で −0.6SD（正常範囲）"},
+    {n:"尿検査", why:"腎臓・尿細管", v:"ok", r:"異常なし"},
+    {n:"成長ホルモン分泌刺激試験", why:"成長ホルモン分泌不全の確定", v:"no", r:"今はやらない。成長率が保たれ、IGF-1も正常。入院や負荷が必要な検査なので、疑いが強いときに行う"},
+    {n:"頭部MRI", why:"下垂体・脳腫瘍", v:"no", r:"今はやらない。成長率の低下や神経症状、ホルモンの異常があるときに行う"}]},
+  {type:"ask", q:"いちばん考えられるのは？", opts:[
+    {t:"家族性低身長", ok:2, fb:"正解。<b>両親が小柄、成長率は正常、骨年齢は暦年齢どおり、検査は正常</b>。背は低いが、病気ではなく体質。"},
+    {t:"成長ホルモン分泌不全性低身長症", ok:0, fb:"成長ホルモンが足りないと、伸びが落ちて曲線を下に横切る。骨年齢も遅れ、IGF-1も低くなることが多い。今回はどれもあてはまらない。"},
+    {t:"体質性成長遅延", ok:1, fb:"おしい。体質性成長遅延では<b>骨年齢が遅れ</b>、思春期も遅れる（両親のどちらかも遅かったことが多い）。はるとくんは骨年齢が暦年齢どおり。"}]},
+  {type:"ask", q:"この先どうする？", opts:[
+    {t:"年に1〜2回は身長を測り、成長曲線に描き続ける", ok:2, fb:"そう。今の形が保たれていれば安心。<b>線を下に横切りはじめたら、別の原因</b>を考えるきっかけになる。"},
+    {t:"成長ホルモン治療を始める", ok:0, fb:"家族性低身長は、日本では成長ホルモン治療の保険の対象ではない。効果も限られる。"},
+    {t:"体質なので、もう測らなくてよい", ok:1, fb:"診断がついても測り続ける。成長率が落ちてきたら見直す。"}]},
+  {type:"note", title:"家族性低身長のポイント", items:[
+    "曲線は<b>低いところを平行</b>に走る（乳幼児期に家族の位置へ移ることはある）。",
+    "<b>骨年齢＝暦年齢</b>、思春期は年齢どおり、最終身長は目標身長の幅に入る。",
+    "診断は「ほかを除いて」つける。−2SD以下なら一度はスクリーニング検査を。<b>女の子なら染色体</b>も考える（ターナー症候群は家族性にまぎれやすい）。"]},
+  {type:"end"}
+]},
+/* ---------------------------------------------------------------- */
+{ id:"cdgp", chap:"cdgp", no:"症例2", title:"声変わりがまだのそうたくん", sub:"骨年齢の遅れと、遅い思春期",
+  pt:{name:"そうたくん", sex:"m", age:13.5, info:"中学2年生"}, rec:P.cdgp, view:{x:[0,18],y:[40,190]},
+  steps:[
+  {type:"talk", lines:[
+    ["pt","","友だちはみんな声が低くなって、背もどんどん伸びてる。ぼくだけ置いていかれてる気がする。"],
+    ["fam","","小学校のころは、少し小さいくらいだったんです。中学に入ってから差が広がって…。"],
+    ["nar","","そうたくん（13歳6か月）。精巣容量は左右とも3mL、陰毛なし（タナー1度）。お父さんは「高校に入ってから急に伸びた」。"]]},
+  {type:"plot", lead:"記録をタップして点を打とう。<b>11歳以降</b>の形に注目。"},
+  {type:"ask", q:"11歳以降、SDスコアが下がっているのはなぜ？", opts:[
+    {t:"まわりが思春期の急な伸びに入ったのに、そうたくんはまだ思春期前の伸びだから", ok:2, fb:"そう。標準の曲線には同級生の思春期の伸びが入っている。そうたくんの伸びは<b>思春期前としてはふつう</b>（年4〜5cm）。だから相対的に下がって見える。"},
+    {t:"成長ホルモンが急に出なくなったから", ok:0, fb:"それも鑑別には入る。でも、思春期前の子として伸びの速さは保たれている。まず思春期の時期のずれで説明できるかを考える。"},
+    {t:"測りまちがい", ok:0, fb:"何年も続けて同じ形なので、測りまちがいでは説明できない。"}]},
+  {type:"ba", ba:11, lead:"骨年齢は<b>11歳</b>（2歳半の遅れ）。青い点を骨年齢の位置へ動かそう。",
+    done:"骨年齢でみると<b>+0.3SD</b>くらい。予測の最終身長は約172cm。伸びしろが残っている。"},
+  {type:"mph", sex:"m", fa:172, mo:158, lead:"お父さん<b>172cm</b>、お母さん<b>158cm</b>（初経は15歳）。目標身長を出そう。",
+    done:"目標身長は<b>171.5cm</b>。骨年齢から見た予測とほぼ一致する。両親とも思春期が遅め、という家族歴も手がかり。"},
+  {type:"labs", title:"何を調べる？", lead:"必要なものを選ぼう。", items:[
+    {n:"TSH・FT4", why:"甲状腺", v:"must", r:"正常"},
+    {n:"IGF-1", why:"成長ホルモンの働き", v:"must", r:"暦年齢の基準では低め（−1.6SD）。思春期前の段階・骨年齢で見れば年相応"},
+    {n:"LH・FSH・テストステロン", why:"思春期が始まっているか", v:"ok", r:"いずれも思春期前のレベル"},
+    {n:"血算・生化学・尿", why:"慢性の病気", v:"must", r:"異常なし"},
+    {n:"嗅覚の確認（問診）", why:"カルマン症候群", v:"ok", r:"においは分かる"},
+    {n:"成長ホルモン分泌刺激試験", why:"成長ホルモン分泌不全", v:"no", r:"今はやらない。思春期前の子では性ホルモンが低いため、刺激試験の反応が低く出やすい"}]},
+  {type:"ask", q:"いちばん考えられるのは？", opts:[
+    {t:"体質性成長遅延（思春期遅発）", ok:2, fb:"正解。<b>骨年齢の遅れ、思春期の遅れ、家族歴、思春期前としては正常な伸び</b>。最終身長は目標身長の幅に入ることが多い。"},
+    {t:"家族性低身長", ok:0, fb:"家族性低身長では骨年齢は遅れず、思春期も年齢どおり。"},
+    {t:"低ゴナドトロピン性性腺機能低下症", ok:1, fb:"大事な鑑別。13歳台では区別がつかないことが多い。<b>14歳を過ぎても精巣が大きくならない</b>、においが分からない、などがあれば強く疑い、経過を追う。"}]},
+  {type:"ask", q:"本人は気にしている。どう対応する？", opts:[
+    {t:"見通しを説明して、半年ごとに思春期の進み方と伸びを確認する", ok:2, fb:"基本はこれ。<b>「遅れて伸びる」</b>見通しを、成長曲線を見せながら説明する。悩みが強いときは、専門医が少量の男性ホルモンを短い期間使うこともある。"},
+    {t:"成長ホルモン治療を始める", ok:0, fb:"体質性成長遅延は成長ホルモン治療の対象ではない。"},
+    {t:"大人になれば同じなので、何も言わずに帰す", ok:0, fb:"本人の不安は大きい。説明と経過観察が治療の中心。"}]},
+  {type:"note", title:"体質性成長遅延のポイント", items:[
+    "乳幼児期に少し下がり、<b>思春期前は平行</b>、同級生の思春期が始まる<b>11〜14歳でさらに離れる</b>。",
+    "<b>骨年齢が遅れている</b>。骨年齢でみると身長はふつう。",
+    "両親のどちらかも思春期が遅かったことが多い。最終身長はふつう。",
+    "思春期前は刺激試験やIGF-1が低く出やすく、成長ホルモン分泌不全とまちがえやすい。"]},
+  {type:"end"}
+]},
+/* ---------------------------------------------------------------- */
+{ id:"ghd", chap:"ghd", no:"症例3", title:"3歳から差が開いたゆうきくん", sub:"曲線を下に横切る",
+  pt:{name:"ゆうきくん", sex:"m", age:6.5, info:"年長"}, rec:P.ghd, view:{x:[0,18],y:[40,185]}, weight:true,
+  steps:[
+  {type:"talk", lines:[
+    ["fam","","3歳のころまではふつうだったんです。それから毎年、まわりとの差が開いていって。"],
+    ["doc","think","服のサイズが何年も変わらない、ということはありますか？"],
+    ["fam","","そうなんです。体はぽっちゃりしているのに、背だけ伸びなくて。"],
+    ["nar","","ゆうきくん（6歳6か月）。骨盤位で出生。顔立ちは年齢より幼く、おなかまわりに脂肪がつきやすい。"]]},
+  {type:"plot", lead:"記録をタップして点を打とう。体重も下の表に描かれる。"},
+  {type:"ask", q:"このカーブの形は？", opts:[
+    {t:"3歳ごろから曲線を下に横切り続けている", ok:2, mini:"down", fb:"そう。SDSが毎年下がっている＝<b>成長率の低下</b>。いちばん大事なサイン。"},
+    {t:"低いところを平行に走っている", ok:0, mini:"par", fb:"SDSを順に見ると、−0.9 → −1.5 → −2.0 → −2.6 と下がり続けている。"},
+    {t:"体重が先に落ちて、身長があとから落ちている", ok:0, mini:"wfirst", fb:"体重はむしろ保たれている。体重が先に落ちる形は、栄養不足や慢性の病気で見る。"}]},
+  {type:"mph", sex:"m", fa:170, mo:157, lead:"お父さん<b>170cm</b>、お母さん<b>157cm</b>。目標身長を出そう。",
+    done:"目標身長は<b>170cm</b>（ほぼ0SD）。ゆうきくんは−2.6SDで、<b>家族の行き先から大きく外れている</b>。これも病気を疑うサイン。"},
+  {type:"ba", ba:4.5, lead:"骨年齢は<b>4歳6か月</b>（2歳の遅れ）。青い点を動かそう。",
+    done:"骨年齢でみると0SD近い。骨の成熟も止まりがちなので、早く治療できれば取り戻せる。"},
+  {type:"labs", title:"まず何を調べる？", lead:"必要なものを選ぼう。", items:[
+    {n:"TSH・FT4", why:"甲状腺（刺激試験の前に必ず）", v:"must", r:"正常。甲状腺機能低下があると成長ホルモンの反応が低く出るので、先に確かめる"},
+    {n:"IGF-1・IGFBP-3", why:"成長ホルモンの働き", v:"must", r:"IGF-1 −2.4SD、IGFBP-3 低値"},
+    {n:"血算・生化学・尿", why:"慢性の病気", v:"must", r:"異常なし"},
+    {n:"空腹時血糖", why:"低血糖", v:"ok", r:"68 mg/dL"},
+    {n:"染色体検査", why:"ターナー症候群など", v:"no", r:"男の子で特徴もないので、今は優先しない"}]},
+  {type:"ask", q:"次の一手は？", opts:[
+    {t:"成長ホルモン分泌刺激試験を2種類行う", ok:2, fb:"そう。<b>2種類以上</b>の刺激試験で、成長ホルモンの頂値が基準以下（多くの試験で6 ng/mL以下）なら分泌不全と判断する。"},
+    {t:"IGF-1が低いので、すぐ成長ホルモン治療を始める", ok:0, fb:"IGF-1は栄養状態や年齢でも下がる。診断は刺激試験でつける。"},
+    {t:"半年待って、もう一度身長を測る", ok:1, fb:"成長率の低下はもう3年続いている。待つと伸びる時間が減っていく。"}]},
+  {type:"labs", title:"刺激試験とMRIの結果", lead:"結果を確かめよう（全部選んでOK）。", items:[
+    {n:"アルギニン負荷試験", why:"成長ホルモンの頂値", v:"must", r:"頂値 2.8 ng/mL（低い）"},
+    {n:"L-DOPA負荷試験", why:"成長ホルモンの頂値", v:"must", r:"頂値 3.5 ng/mL（低い）"},
+    {n:"頭部MRI（視床下部・下垂体）", why:"腫瘍（頭蓋咽頭腫など）がないか", v:"must", r:"下垂体前葉が小さい。腫瘍はない"},
+    {n:"ほかの下垂体ホルモン", why:"副腎・甲状腺・性腺", v:"ok", r:"コルチゾール・TSHは保たれている"}]},
+  {type:"sim", kind:"gh", lead:"成長ホルモン治療を<b>いつ始めるか</b>で、最終身長がどう変わるか見てみよう。スライダーで開始の年齢を動かす。",
+    done:"始めるのが遅いほど、取り戻せる身長は少なくなる。<b>曲線を下に横切る子を早く見つける</b>ことが、いちばんの治療。"},
+  {type:"note", title:"成長ホルモン分泌不全のポイント", items:[
+    "曲線を<b>下に横切る</b>（成長率の低下）。体重は保たれ、ぽっちゃりして見えることが多い。",
+    "骨年齢の遅れ、IGF-1の低値。診断は<b>2種類以上の刺激試験</b>。",
+    "診断したら<b>頭部MRI</b>で腫瘍を除く。ほかの下垂体ホルモンも確かめる。",
+    "治療は成長ホルモンの注射（毎日、または週1回の製剤）。早く始めるほど効果が大きい。"]},
+  {type:"end"}
+]},
+/* ---------------------------------------------------------------- */
+{ id:"hypo", chap:"hypo", no:"症例4", title:"背が止まって体重が増えたさくらさん", sub:"身長は落ち、体重は保たれる",
+  pt:{name:"さくらさん", sex:"f", age:10, info:"小学4年生"}, rec:P.hypo, view:{x:[0,18],y:[40,175]}, weight:true,
+  steps:[
+  {type:"talk", lines:[
+    ["fam","","この2年、背がほとんど伸びていないんです。体重はむしろ増えてきて。"],
+    ["doc","think","ほかに変わったことはありますか？　寒がり、便秘、朝起きられない、など。"],
+    ["fam","","言われてみれば全部…。でも勉強はよくできるんです。家でずっと本を読んでいて。"],
+    ["nar","","さくらさん（10歳0か月）。首の前がびまん性に腫れ、少し硬い。脈は1分間に62回。乳房の発育はまだ。"]]},
+  {type:"plot", lead:"記録をタップして点を打とう。身長と体重を見くらべる。"},
+  {type:"ask", q:"身長と体重の動きから、何を考える？", opts:[
+    {t:"身長だけ落ちて体重は増えている。ホルモンの病気を考える", ok:2, mini:"hstop", fb:"そう。<b>身長↓＋体重は保たれる・増える</b>は内分泌の形（甲状腺機能低下、成長ホルモン分泌不全、クッシング症候群など）。"},
+    {t:"体重が先に落ちている。栄養や慢性の病気を考える", ok:0, mini:"wfirst", fb:"体重は落ちていない。体重が先に落ちるのは、クローン病などの慢性の病気や食事不足のときの形。"},
+    {t:"家族性低身長なので様子を見る", ok:0, fb:"8歳まではほぼ平均にいた。そこから<b>急に下に横切っている</b>のは病気のサイン。"}]},
+  {type:"labs", title:"何を調べる？", lead:"必要なものを選ぼう。", items:[
+    {n:"TSH・FT4", why:"甲状腺", v:"must", r:"TSH 186 μIU/mL（とても高い）、FT4 0.2 ng/dL（低い）"},
+    {n:"抗TPO抗体・抗サイログロブリン抗体", why:"橋本病（慢性甲状腺炎）", v:"must", r:"どちらも陽性"},
+    {n:"左手のX線（骨年齢）", why:"伸びしろ", v:"must", r:"骨年齢 7歳（3歳の遅れ）"},
+    {n:"血液の脂質・CK", why:"甲状腺機能低下の影響", v:"ok", r:"総コレステロール 268 mg/dL、CK 410 U/L（高い）"},
+    {n:"成長ホルモン分泌刺激試験", why:"成長ホルモン分泌不全", v:"no", r:"今はやらない。甲状腺機能低下のままでは反応が低く出て、まちがって分泌不全と判断してしまう"}]},
+  {type:"ba", ba:7, lead:"骨年齢は<b>7歳</b>。青い点を動かそう。", done:"骨年齢の遅れがとても大きい。甲状腺ホルモンは骨の成熟にも必要なので、止まってしまう。"},
+  {type:"ask", q:"診断と治療は？", opts:[
+    {t:"橋本病による甲状腺機能低下症。レボチロキシンを少量から始めて増やす", ok:2, fb:"正解。治療を始めると、まず体重が減り、<b>伸びが一気に戻る（キャッチアップ）</b>。長く続いていた例では、少量から始めて増やしていく。"},
+    {t:"成長ホルモン分泌不全。成長ホルモン治療を始める", ok:0, fb:"IGF-1が低く見えても、原因は甲状腺。甲状腺を治せば戻る。"},
+    {t:"肥満なので食事制限をする", ok:0, fb:"体重が増えているのは甲状腺機能低下のため。身長が止まった肥満は、ふつうの肥満とはちがう。"}]},
+  {type:"note", title:"後天性甲状腺機能低下症のポイント", items:[
+    "<b>身長がほぼ止まり、体重は保たれる・増える</b>。骨年齢はとても遅れる。",
+    "寒がり・便秘・だるさ・甲状腺腫。学校の成績が良く見えることもある（静かに座っていられる）。",
+    "治療でキャッチアップするが、見つかるのが遅く思春期と重なると、<b>最終身長が届かない</b>ことがある。",
+    "とても重い例では、乳房が大きくなるなど<b>思春期早発のように見える</b>ことがある（甲状腺の治療で戻る）。"]},
+  {type:"end"}
+]},
+/* ---------------------------------------------------------------- */
+{ id:"turner", chap:"turner", no:"症例5", title:"ゆっくり離れていくあおいさん", sub:"女の子の低身長と染色体",
+  pt:{name:"あおいさん", sex:"f", age:9, info:"小学3年生"}, rec:P.turner, view:{x:[0,18],y:[40,175]},
+  steps:[
+  {type:"talk", lines:[
+    ["fam","","学校の健診で「低身長」と言われました。ずっと小柄で、私たちも気にしてはいたんですけど…。"],
+    ["doc","normal","小さいころ、中耳炎を何度もしませんでしたか？"],
+    ["fam","","しました！　耳の管も入れたことがあります。"],
+    ["nar","","あおいさん（9歳0か月）。出生 46.0cm、2,650g（39週）。元気で、勉強も運動もふつうにできる。"]]},
+  {type:"plot", lead:"記録をタップして点を打とう。"},
+  {type:"mph", sex:"f", fa:172, mo:158, lead:"お父さん<b>172cm</b>、お母さん<b>158cm</b>。目標身長を出そう。",
+    done:"目標身長は<b>158.5cm</b>（ほぼ0SD）。あおいさんは−2.7SDで、少しずつ曲線から離れている。<b>家族からは説明がつかない</b>。"},
+  {type:"labs", title:"診察で見るところ", lead:"ターナー症候群を考えて、からだのどこを見る？", items:[
+    {n:"ひじの角度", why:"外反肘", v:"must", r:"腕を伸ばすと、ひじから先が外に開く（外反肘）"},
+    {n:"手の甲（こぶしを握る）", why:"第4中手骨の短縮", v:"must", r:"薬指のつけ根のこぶが低い"},
+    {n:"首・うなじ", why:"翼状頸・低い毛の生えぎわ", v:"must", r:"うなじの毛の生えぎわが低い"},
+    {n:"皮膚", why:"色素性母斑", v:"ok", r:"ほくろが多い"},
+    {n:"爪", why:"爪の形成不全", v:"ok", r:"爪が小さく反り気味"},
+    {n:"扁桃", why:"—", v:"no", r:"低身長の鑑別には関係が薄い"}]},
+  {type:"ask", q:"次に必ず行う検査は？", opts:[
+    {t:"染色体検査（G分染法）", ok:2, fb:"正解。<b>原因のはっきりしない女の子の低身長では、特徴が目立たなくても染色体検査</b>。モザイクの子は特徴がほとんどないこともある。"},
+    {t:"成長ホルモン分泌刺激試験", ok:0, fb:"ターナー症候群では成長ホルモンの分泌はふつうのことが多い。まず原因を確かめる。"},
+    {t:"様子を見る", ok:0, fb:"見逃すと、成長ホルモン治療や、思春期のエストロゲン補充のタイミングを逃す。"}]},
+  {type:"note", title:"結果: 45,X/46,XX モザイク", items:[
+    "ターナー症候群（モザイク）。治療しなければ最終身長は<b>約140cm</b>前後。",
+    "<b>成長ホルモン治療</b>の対象（分泌はふつうでも保険で使える）。",
+    "思春期の年齢になったら<b>エストロゲン補充</b>（卵巣の機能が落ちるため）。",
+    "合併症を確かめる: <b>心エコー</b>（大動脈縮窄・二尖弁）、腎エコー（馬蹄腎）、聴力、甲状腺。"]},
+  {type:"ask", q:"このあと、診断のために合併症として最初に確かめたいのは？", opts:[
+    {t:"心エコー", ok:2, fb:"そう。大動脈縮窄や大動脈二尖弁は、命にかかわることがある。大人になってからも大動脈の拡張を定期的に見る。"},
+    {t:"脳波", ok:0, fb:"ターナー症候群で特に必要な検査ではない。"},
+    {t:"胃カメラ", ok:0, fb:"ターナー症候群で特に必要な検査ではない。"}]},
+  {type:"end"}
+]},
+/* ---------------------------------------------------------------- */
+{ id:"cpp", chap:"cpp", no:"症例6", title:"急に背が伸びはじめたみおさん", sub:"上に横切る曲線と、進む骨年齢",
+  pt:{name:"みおさん", sex:"f", age:6+8/12, info:"小学1年生"}, rec:P.cpp, view:{x:[0,18],y:[40,175]},
+  steps:[
+  {type:"talk", lines:[
+    ["fam","","半年くらい前から、胸がふくらんできたんです。最近は背も急に伸びて、服がすぐ小さくなって。"],
+    ["doc","think","頭痛や、見えにくいことはありませんか？　家にあるお薬やクリームを触ったことは？"],
+    ["fam","","どちらもないと思います。"],
+    ["nar","","みおさん（6歳8か月）。乳房はタナー3度、陰毛なし。月経はまだ。皮膚にカフェオレ斑はない。"]]},
+  {type:"ask", q:"日本の手引きで、女の子の乳房の発育を「思春期早発」とするのは何歳未満？", opts:[
+    {t:"7歳6か月未満", ok:2, fb:"正解。日本の手引きでは、女の子は<b>乳房 7歳6か月未満、陰毛 8歳未満、初経 10歳6か月未満</b>。男の子は<b>精巣・陰茎・陰嚢の発育 9歳未満</b>、陰毛 10歳未満、わき毛・ひげ・声変わり 11歳未満。"},
+    {t:"8歳未満", ok:1, fb:"欧米の目安としてよく使われる値。日本の手引きでは7歳6か月未満。"},
+    {t:"10歳未満", ok:0, fb:"10歳前後は、ふつうに思春期が始まる年齢。"}]},
+  {type:"plot", lead:"記録をタップして点を打とう。<b>5歳以降</b>に注目。"},
+  {type:"ask", q:"このカーブの形は？", opts:[
+    {t:"曲線を上に横切っている（伸びが加速している）", ok:2, mini:"up", fb:"そう。この半年あまりの伸びは<b>年10cm</b>ほど。乳房の発育に<b>伸びの加速</b>がそろうと、本当の思春期が始まっている可能性が高い。"},
+    {t:"高いところを平行に走っている", ok:0, mini:"par", fb:"SDSは +0.2 → +0.5 → +1.1 と上がっている。平行ではない。"},
+    {t:"曲線を下に横切っている", ok:0, mini:"down", fb:"逆。上に横切っている。"}]},
+  {type:"ba", ba:9, lead:"骨年齢は<b>9歳</b>（2歳以上進んでいる）。青い点を<b>右へ</b>動かそう。",
+    done:"暦年齢では+1.1SDと高いのに、<b>骨年齢でみると−1.5SD</b>。予測の最終身長は約150cm。今は背が高くても、<b>早く伸び止まって最終身長は低くなる</b>。"},
+  {type:"labs", title:"何を調べる？", lead:"必要なものを選ぼう。", items:[
+    {n:"LH-RH（GnRH）負荷試験", why:"中枢性か、末梢性か", v:"must", r:"LH頂値 18.6 mIU/mL、FSH頂値 12.0 mIU/mL（LH優位の思春期型）"},
+    {n:"エストラジオール", why:"性ホルモン", v:"must", r:"28 pg/mL（思春期のレベル）"},
+    {n:"骨盤の超音波", why:"子宮・卵巣（卵巣のう腫など）", v:"ok", r:"子宮が大きくなっている。卵巣のう腫はない"},
+    {n:"頭部MRI", why:"視床下部・下垂体の病変", v:"must", r:"病変なし"},
+    {n:"TSH・FT4", why:"重い甲状腺機能低下でも乳房が大きくなる", v:"ok", r:"正常"},
+    {n:"染色体検査", why:"—", v:"no", r:"思春期早発の診断には必要ない"}]},
+  {type:"ask", q:"診断は？", opts:[
+    {t:"中枢性思春期早発症（特発性）", ok:2, fb:"正解。LH優位の反応＝<b>脳（視床下部・下垂体）からの指令</b>で思春期が始まっている。女の子は原因の見つからない特発性が多い。<b>男の子は脳の病変（視床下部過誤腫や腫瘍）が多い</b>ので、特にMRIが大事。"},
+    {t:"早発乳房（乳房だけが一時的に大きくなる）", ok:0, fb:"早発乳房では<b>伸びの加速がなく、骨年齢も進まない</b>。LH-RH負荷試験はFSH優位。乳幼児に多い。"},
+    {t:"末梢性思春期早発症（マッキューン・オルブライト症候群など）", ok:0, fb:"末梢性ではLHは抑えられて反応しない。カフェオレ斑や骨の病変、卵巣のう腫を手がかりに探す。"}]},
+  {type:"sim", kind:"gnrha", lead:"GnRHアナログ（4週か12週ごとの注射）で思春期を止める。<b>始める年齢・やめる年齢</b>を動かして、最終身長を<b>治療しない場合より5cm以上</b>高くしよう。",
+    done:"早く始めるほど、骨年齢の進みが抑えられて伸びる時間が残る。遅く始めると（骨年齢が進んでからでは）効果は小さい。やめるのは<b>11歳ごろ（骨年齢12歳前後）</b>が目安。"},
+  {type:"note", title:"思春期早発のポイント", items:[
+    "曲線を<b>上に横切る</b>。骨年齢が進む。今は高くても<b>最終身長は低くなる</b>。",
+    "乳房だけ・陰毛だけで伸びの加速がなければ、早発乳房・早発陰毛のことも。<b>曲線と骨年齢で見分ける</b>。",
+    "LH-RH負荷試験でLH優位なら中枢性。<b>中枢性と分かったら頭部MRI</b>。男の子は特に脳の病変を探す。",
+    "治療の目的は、最終身長だけでなく、早すぎる初経など<b>こころと生活の負担</b>を減らすこと。"]},
+  {type:"end"}
+]}
+];
+const CASE = Object.fromEntries(CASES.map(c=>[c.id,c]));
+/* =====================================================================
+   いぶき先生と一緒に見る: 各ステップの前の基本説明（"me" は研修医のあなた）
+   ===================================================================== */
+const GUIDES = {
+  "fss:1":[["doc","normal","まず、記録を成長曲線に打っていこう。身長は1回だけだと「高い・低い」しか分からない。点をつなぐと「どう伸びてきたか」が見える。"],
+    ["doc","think","表の「SDS」はSDスコア。同じ年齢・同じ性別の平均から、ばらつき（標準偏差）何個分はなれているかを表す数字。0が平均、−2より下が低身長の目安。"],
+    ["me","","「伸び」の列は何ですか？"],
+    ["doc","normal","前の点から1年あたり何cm伸びたか。これが「成長率」。標準の伸びは年齢でちがうから、SDSが変わっていないかを見るのがいちばん簡単だよ。"]],
+  "fss:2":[["doc","think","点を2つずつ見くらべて、SDSが変わっているかを見てごらん。"],
+    ["doc","normal","SDSがほぼ同じなら曲線と「平行」。下がり続けるなら「下に横切る」、上がり続けるなら「上に横切る」。この3つの形が、この教材の合言葉。"]],
+  "fss:3":[["doc","normal","背の高さは遺伝の影響が大きい。だから、両親の身長からこの子の「行き先」の目安を出す。それが目標身長。"],
+    ["me","","男の子は＋13cmするんですね。"],
+    ["doc","happy","そう。大人の男女の平均身長の差がだいたい13cm。お母さんの身長を男性の値に直してから、お父さんと平均するイメージ。女の子なら逆に−13cm。"]],
+  "fss:4":[["doc","think","−2SD以下なら、元気に見えても一度は原因をさがす。"],
+    ["doc","normal","コツは、見逃したくない病気を、負担の少ない検査から順に除いていくこと。骨年齢、甲状腺、IGF-1（成長ホルモンの働きの目安）、血液と尿で慢性の病気。女の子なら染色体も。"],
+    ["doc","normal","入院や薬が必要な検査（刺激試験やMRI）は、疑いが強くなってから。"]],
+  "fss:5":[["doc","think","ここまでの情報を並べてみよう。"],
+    ["doc","normal","曲線は低いところを平行。目標身長の幅に入る。骨年齢は暦年齢どおり。スクリーニング検査は正常。"]],
+  "fss:6":[["doc","normal","病気でないと分かったときに、どう説明して、どう見ていくかも大事な仕事。"],
+    ["doc","think","家族がいちばん知りたいのは「この先どうなるか」。成長曲線を見せながら話すと伝わりやすいよ。"]],
+
+  "cdgp:1":[["doc","normal","そうたくんは中学2年生。この年齢は、同級生の多くが思春期の急な伸び（スパート）に入るころ。"],
+    ["doc","think","男の子の思春期の始まりは、精巣の容量が4mL以上になること。そこから約2年後に伸びのピークが来る。そうたくんは3mLだから、まだ始まっていない。"],
+    ["doc","normal","記録を打って、11歳以降の形を見てみよう。"]],
+  "cdgp:2":[["doc","think","11歳以降の「伸び」の列を見てごらん。1年に何cmずつ伸びている？"],
+    ["me","","4〜5cmくらいです。"],
+    ["doc","normal","思春期前の子としては、ふつうの伸び。一方で標準の曲線は、同級生のスパートを含んでいるから急に立ち上がる。そのずれがSDSの低下に見えている。"]],
+  "cdgp:3":[["doc","normal","骨年齢は、左手のX線で骨の成熟の度合いから読む。骨の端にある成長板（骨端線）が閉じると、もう背は伸びない。"],
+    ["doc","think","身長を骨年齢の位置に置き直すと、「骨の成熟の割に、高いか低いか」が分かる。残りの伸びしろも見えてくる。"]],
+  "cdgp:4":[["doc","normal","お父さんは「高校で急に伸びた」、お母さんは初経が15歳。"],
+    ["doc","think","思春期が遅い体質は、家族に出やすい。問診で両親の思春期の時期を聞くのは、とても大事な手がかりになる。"]],
+  "cdgp:5":[["doc","think","体質らしく見えても、思春期の遅れの裏に病気（甲状腺、慢性の病気、性腺や下垂体の病気）がないかは確かめておく。"],
+    ["doc","normal","思春期前の子では、IGF-1や刺激試験が低く出やすいことも覚えておこう。"]],
+  "cdgp:6":[["doc","normal","骨年齢の遅れ、思春期の遅れ、家族歴、思春期前としては正常な伸び。並べて考えよう。"]],
+  "cdgp:7":[["doc","think","体質性成長遅延は病気ではない。でも本人にとっては、友だちと比べてつらい時期。"],
+    ["doc","normal","医学的に正しいことと、本人の気持ちの両方に答える対応を考えよう。"]],
+
+  "ghd:1":[["doc","normal","今回は下に体重の表も出る。身長と体重を一緒に見るのがコツ。"],
+    ["doc","think","乳児期の伸びは主に栄養が支え、そのあとは成長ホルモンの役割が大きくなる。だから成長ホルモンが足りない子は、乳幼児期のあとから差が開いてくることが多い。"]],
+  "ghd:2":[["doc","think","3歳からのSDSを順に読んでごらん。"],
+    ["me","","−0.9、−1.5、−2.0、−2.6…毎年下がっています。"],
+    ["doc","normal","そう。−2SDを下回る前から、線を横切りはじめていたことに注目しよう。"]],
+  "ghd:3":[["doc","normal","家族の行き先と比べると、この子だけがずれているかどうかが分かる。"]],
+  "ghd:4":[["doc","think","成長ホルモンや甲状腺ホルモンが足りないと、骨の成熟も遅れる。骨年齢がどれくらい遅れているかを見よう。"]],
+  "ghd:5":[["doc","think","成長ホルモンは、寝ているあいだなどに波のように出るホルモン。1回の採血ではほぼ測れない。"],
+    ["doc","normal","だから、成長ホルモンの働きでつくられるIGF-1を、まず目安にする。"],
+    ["doc","alert","それと、甲状腺は必ず先に確かめる。甲状腺ホルモンが足りないと、成長ホルモンの検査も低く出てしまうから。"]],
+  "ghd:6":[["doc","think","IGF-1は低かった。でも、IGF-1は栄養不足や年齢でも下がる。"],
+    ["doc","normal","確定するには、何が必要だろう？"]],
+  "ghd:7":[["doc","normal","刺激試験は、薬で成長ホルモンの分泌をうながして、30分ごとに採血して頂値（いちばん高い値）を見る検査。"],
+    ["doc","think","健康な子でも1種類だと低く出ることがある。だから2種類行う。"],
+    ["doc","alert","分泌不全と分かったら、原因として脳の腫瘍（頭蓋咽頭腫など）がないか、MRIで確かめる。"]],
+  "ghd:8":[["doc","normal","治療は成長ホルモンの注射。毎日の自己注射か、週1回の製剤。"],
+    ["doc","think","始める年齢を変えると、最終身長がどう変わるか。スライダーで確かめてみよう。"]],
+
+  "hypo:1":[["doc","normal","8歳までの線と、そのあとの線を見くらべよう。体重の表も一緒に。"]],
+  "hypo:2":[["doc","think","身長と体重、どちらが先に、どちらの方向に動いた？"],
+    ["doc","normal","これは低身長の原因をしぼるうえで、いちばん役に立つ見方の1つ。身長だけ落ちて体重は保たれるなら内分泌、体重が先に落ちるなら栄養や慢性の病気。"]],
+  "hypo:3":[["doc","normal","甲状腺ホルモンは、代謝、骨の成熟、成長のどれにも必要。足りないと、からだの働き全体がゆっくりになる。"],
+    ["doc","think","TSHは脳下垂体から出る「甲状腺、もっと働いて」という信号。甲状腺そのものが弱ると、TSHは高くなる。"],
+    ["me","","寒がりや便秘も、代謝が落ちるからなんですね。"],
+    ["doc","happy","その通り。"]],
+  "hypo:4":[["doc","think","骨年齢の遅れの大きさも手がかり。甲状腺機能低下症では、とくに大きく遅れる。"]],
+  "hypo:5":[["doc","normal","最後に、診断と治療の方針を考えよう。"]],
+
+  "turner:1":[["doc","normal","あおいさんは、生まれたときから少し小さめ。そこから毎年の動きを見ていこう。"],
+    ["doc","think","急ではなく、少しずつ下がる形にも意味がある。"]],
+  "turner:2":[["doc","think","家族から見て、この低さは説明がつくだろうか。"]],
+  "turner:3":[["doc","normal","ターナー症候群は、X染色体の1本が全部または一部ない状態。女の子の約2,000〜2,500人に1人。"],
+    ["doc","think","いちばん多い症状は低身長。ほかの特徴は目立たないこともあるから、診察で意識して探す。"]],
+  "turner:4":[["doc","alert","診察の所見が少なくても、女の子の原因のはっきりしない低身長では、検査で確かめることが大事。"]],
+  "turner:5":[["doc","normal","染色体の結果が出た。診断がつくと、治療と合併症のチェックの計画が立てられる。"]],
+  "turner:6":[["doc","think","ターナー症候群には、心臓・腎臓・耳・甲状腺などの合併症がある。命にかかわるものから確かめよう。"]],
+
+  "cpp:1":[["doc","normal","まずは思春期早発の定義から。思春期は、女の子では乳房のふくらみ、男の子では精巣が大きくなることで始まる。"],
+    ["doc","think","日本では、ふつうより明らかに早い年齢を、手引きで決めている。"]],
+  "cpp:2":[["doc","normal","思春期が始まると、伸びが急に速くなる。それが曲線ではどう見えるか、記録を打って確かめよう。"]],
+  "cpp:3":[["doc","think","5歳以降のSDSの動きに注目。"]],
+  "cpp:4":[["doc","think","性ホルモン（エストロゲン）は骨の成熟を進めて、最後は骨端線を閉じる。だから思春期が早すぎると…"],
+    ["me","","早く伸び止まってしまう？"],
+    ["doc","normal","そう。今は背が高く見えても、骨年齢で見直すと話が変わる。"]],
+  "cpp:5":[["doc","normal","思春期の指令は、脳（視床下部）→下垂体（LH・FSH）→卵巣（エストロゲン）の順に伝わる。"],
+    ["doc","think","脳からの指令で始まったのが中枢性。卵巣などが勝手にホルモンを出すのが末梢性。区別にはLH-RH負荷試験を使う。"],
+    ["doc","alert","中枢性と分かったら、脳に病変がないかMRIで確かめる。"]],
+  "cpp:6":[["doc","normal","LH優位の反応、エストラジオールの上昇、MRIは正常。並べて考えよう。"]],
+  "cpp:7":[["doc","normal","GnRHアナログは、脳からの思春期の指令をいったん止める薬。思春期を一時停止して、骨年齢の進みを遅くする。"],
+    ["doc","think","始める時期とやめる時期で、結果がどう変わるか確かめよう。"]]
+};
+for(const k in GUIDES){ const [id,i]=k.split(":"); CASE[id].steps[+i].guide=GUIDES[k]; }
+
+/* =====================================================================
+   パターン図鑑とカーブ当て道場
+   ===================================================================== */
+const PAT = {
+  normal:{name:"正常のばらつき", c:"#8E8FA8", shape:"どの高さでも平行", keys:"高くても低くても、曲線と平行なら多くは正常。", ba:"暦年齢どおり", w:"平行", next:"測り続ける"},
+  fss:{name:"家族性低身長", c:"#12B886", shape:"低いところを平行", keys:"両親が小柄。2〜3歳までに家族の位置へ移り、その後は平行。", ba:"暦年齢どおり", w:"身長に合わせて平行", next:"スクリーニングが正常なら経過観察"},
+  cdgp:{name:"体質性成長遅延", c:"#20B2C9", shape:"思春期前に離れ、遅れて追いつく", keys:"同級生の思春期の時期に離れる。思春期が遅い。家族も遅かった。", ba:"遅れる（骨年齢でみると正常）", w:"平行", next:"説明と経過観察"},
+  ghd:{name:"成長ホルモン分泌不全", c:"#5B7CFA", shape:"下に横切る", keys:"成長率の低下が続く。ぽっちゃり、幼い顔立ち。IGF-1低値。", ba:"遅れる", w:"保たれる（相対的に重い）", next:"刺激試験2種類・頭部MRI"},
+  hypo:{name:"甲状腺機能低下症", c:"#FF8A3D", shape:"急に下に横切る・ほぼ止まる", keys:"寒がり・便秘・甲状腺腫。体重は増える。", ba:"とても遅れる", w:"保たれる・増える", next:"TSH・FT4・抗体"},
+  turner:{name:"ターナー症候群", c:"#9C36B5", shape:"ゆっくり下に離れていく", keys:"女の子。家族から説明できない低身長。特徴が目立たないことも。", ba:"ほぼ暦年齢どおり〜軽い遅れ", w:"平行", next:"染色体検査"},
+  nutri:{name:"栄養不足・慢性の病気", c:"#B8672A", shape:"体重が先に落ち、身長があとから", keys:"クローン病、セリアック病、食事不足、心理社会的なストレスなど。", ba:"遅れる", w:"先に落ちる", next:"炎症反応・便・食事と生活の聞き取り"},
+  cpp:{name:"中枢性思春期早発症", c:"#FF5E8A", shape:"上に横切る", keys:"早すぎる二次性徴と伸びの加速。男の子は脳の病変を探す。", ba:"進む", w:"平行〜増える", next:"LH-RH負荷試験・頭部MRI"},
+  thel:{name:"早発乳房", c:"#E8A0B8", shape:"平行（加速しない）", keys:"乳幼児の乳房だけのふくらみ。伸びの加速はない。", ba:"暦年齢どおり", w:"平行", next:"経過観察（伸びの加速が出たら精査）"}
+};
+const MINI = { // 選択肢の小さな形
+  par: {sx:"m", s:(a)=>a<2?lerp(0,-2.2,a/2):-2.2},
+  down:{sx:"m", s:(a)=>a<3?-0.3:-0.3-(a-3)*0.6},
+  up:  {sx:"f", s:(a)=>a<5?0:(a-5)*0.8},
+  wfirst:{sx:"m", s:(a)=>a<7?0:-(a-7)*0.6, ws:(a)=>a<5.5?0:-(a-5.5)*0.8},
+  hstop:{sx:"f", s:(a)=>a<6?0:-(a-6)*0.9, ws:(a)=>a<6?0:(a-6)*0.5}
+};
+function miniOpt(k){ const m=MINI[k]; const ages=[]; for(let a=0;a<=9.01;a+=1) ages.push(a);
+  const hp=ages.map(a=>({a,h:hAt(m.sx,a,m.s(a))}));
+  let s=`<svg class="mini" viewBox="0 0 86 58">`;
+  const X=(a)=>4+a/9*78, Y=(v,lo,hi)=>4+(1-(v-lo)/(hi-lo))*50;
+  const sdsPts=ages.map(a=>m.s(a));
+  // SDSの上で描く（0SDと−2SDの帯）
+  s+=`<rect x="4" y="${Y(-2,-3.5,2)}" width="78" height="${54-Y(-2,-3.5,2)}" fill="var(--low)"/>`;
+  [0,-2].forEach(v=>{ s+=`<line x1="4" x2="82" y1="${Y(v,-3.5,2)}" y2="${Y(v,-3.5,2)}" stroke="${v?"var(--sd2)":"var(--sd0)"}" stroke-width="${v?1.2:1.8}"/>`; });
+  s+=`<path d="${ages.map((a,i)=>(i?"L":"M")+X(a).toFixed(1)+" "+Y(sdsPts[i],-3.5,2).toFixed(1)).join("")}" fill="none" stroke="var(--chap)" stroke-width="2.6" stroke-linecap="round"/>`;
+  if(m.ws) s+=`<path d="${ages.map((a,i)=>(i?"L":"M")+X(a).toFixed(1)+" "+Y(m.ws(a),-3.5,2).toFixed(1)).join("")}" fill="none" stroke="#C98A00" stroke-width="2" stroke-dasharray="3 2"/>`;
+  return s+`</svg>`; }
+
+/* 道場の出題を作る。返り値: {pat, sex, age, pts:[{a,h,w}], ba, fa, mo, pub} */
+function genCase(pat, R){
+  const rr=(a,b)=>lerp(a,b,R());
+  let sx = pat==="turner"||pat==="thel" ? "f" : pat==="cdgp" ? "m" : (R()<0.5?"m":"f");
+  if(pat==="cpp") sx = R()<0.75?"f":"m";
+  let now, sF, wsF=(a)=>0, ba, pub;
+  const nz=()=>rr(-0.06,0.06);
+  if(pat==="normal"){ now=rr(5,12); const s0=rr(-1.6,1.4); sF=(a)=>a<2?lerp(0,s0,a/2):s0; wsF=(a)=>sF(a)*0.7; ba=now+rr(-0.5,0.5); pub="年齢相応"; }
+  if(pat==="fss"){ now=rr(5,11); const s0=rr(-2.7,-2.05); sF=(a)=>a<2.5?lerp(0,s0,a/2.5):s0; wsF=(a)=>sF(a)*0.6; ba=now+rr(-0.4,0.3); pub="年齢相応"; }
+  if(pat==="cdgp"){ now=rr(12.8,14.4); const e=rr(-1.4,-1.0), end=rr(-2.5,-2.0); sF=(a)=>a<3?lerp(0,e,a/3):a<10.5?e:lerp(e,end,(a-10.5)/(now-10.5)); wsF=(a)=>sF(a)*0.7; ba=now-rr(2,3); pub="精巣 3mL、まだ始まっていない"; }
+  if(pat==="ghd"){ now=rr(5,10); const T=now-rr(2.5,3.5), s0=rr(-0.6,0), k=rr(0.6,0.85); sF=(a)=>a<T?s0:s0-(a-T)*k; wsF=(a)=>s0*0.5; ba=now-rr(2,3); pub="まだ"; }
+  if(pat==="hypo"){ now=rr(7,12); const T=now-rr(1.5,2.2), s0=rr(-0.5,0.6); sF=(a)=>a<T?s0:s0-(a-T)*rr(0.85,0.95); wsF=(a)=>a<T?s0*0.6:s0*0.6+(a-T)*0.5; ba=now-rr(2.5,3.5); pub="まだ"; }
+  if(pat==="turner"){ now=rr(6,11); const s0=rr(-1.3,-0.9); sF=(a)=>s0-a*rr(0.16,0.19); wsF=(a)=>-0.6; ba=now-rr(0,0.8); pub="まだ"; }
+  if(pat==="nutri"){ now=rr(8,13); const T=now-rr(1.8,2.4), s0=rr(-0.4,0.5); sF=(a)=>a<T+0.9?s0:s0-(a-T-0.9)*rr(0.7,0.9); wsF=(a)=>a<T?s0:s0-(a-T)*rr(0.9,1.1); ba=now-rr(1,1.8); pub="まだ"; }
+  if(pat==="cpp"){ now= sx==="f"? rr(5.6,7.4) : rr(6.5,8.8); const T=now-rr(1,1.5), s0=rr(-0.4,0.4); sF=(a)=>a<T?s0:s0+(a-T)*rr(0.75,0.95); wsF=(a)=>sF(a)*0.7; ba=now+rr(2,3); pub= sx==="f"?"乳房 タナー3度":"精巣 8mL、陰毛あり"; }
+  if(pat==="thel"){ now=rr(1.4,2.8); const s0=rr(-0.6,0.8); sF=(a)=>s0; wsF=(a)=>s0*0.7; ba=now+rr(-0.3,0.3); pub="乳房だけ（タナー2度）"; }
+  const ages=[0,0.5,1,1.5,2,3,4,5,6.5,7.5,8.5,9.5,10.5,11.5,12.5,13.5].filter(a=>a<now-0.2); ages.push(r1(now*12)/12);
+  const pts=ages.map(a=>({a, h:r1(hAt(sx,a,sF(a)+ (a? nz():0))), w:r1(wAt(sx,a,wsF(a)+(a?nz():0)))}));
+  // 両親: 目標身長SDSを決めて逆算
+  const tS = pat==="fss" ? sF(now)+rr(-0.3,0.4) : pat==="normal" ? sF(now)+rr(-0.5,0.5) : pat==="cdgp" ? rr(-0.5,0.3) : rr(-0.6,0.6);
+  const tH = ADULT[sx].h + tS*ADULT[sx].sd; const sum = sx==="m" ? tH*2-13 : tH*2+13; const fa=Math.round(sum*0.53), mo=Math.round(sum-fa);
+  return {pat, sx, now, pts, ba:Math.max(0.3,Math.round(ba*2)/2), fa, mo, pub};
+}
+
+/* =====================================================================
+   画面
+   ===================================================================== */
+const app = $("#app");
+let state = { screen:"title", caseId:null, idx:0 };
+let run = null;
+const prog = () => store.get("prog", {});
+const SPK_ON = '<path d="M4 9v6h4l5 4V5L8 9z" fill="#2E2545"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="#2E2545" stroke-width="2.2" fill="none" stroke-linecap="round"/>';
+const SPK_OFF = '<path d="M4 9v6h4l5 4V5L8 9z" fill="#2E2545"/><path d="M16.5 9.5l5 5M21.5 9.5l-5 5" stroke="#E0334F" stroke-width="2.4" stroke-linecap="round"/>';
+const sndBtn = () => { const on=SND.enabled(); return `<button class="sndbtn" type="button" aria-pressed="${on}" aria-label="音 ${on?"オン":"オフ"}"><svg viewBox="0 0 24 24">${on?SPK_ON:SPK_OFF}</svg></button>`; };
+document.addEventListener("click", (e)=>{ const b=e.target.closest&&e.target.closest(".sndbtn"); if(!b) return;
+  SND.setEnabled(!SND.enabled()); try{BGM.refresh();}catch(_){}
+  $$(".sndbtn").forEach(x=>x.outerHTML=sndBtn()); });
+const QUIET = ".opt,.sndbtn,[data-quiet]";
+document.addEventListener("pointerdown", (e)=>{ const b=e.target.closest&&e.target.closest("button"); if(!b||b.disabled||b.matches(QUIET)) return; sfx(b.matches(".test")?"click":"tap"); }, true);
+let touched=false;
+const bgm = () => { if(!touched) return; try{ BGM.want(state.screen==="title" ? "title" : state.screen==="case" ? "day" : state.screen==="menu" ? "morning" : "notebook"); }catch(e){} };
+document.addEventListener("pointerdown", ()=>{ if(!touched){ touched=true; bgm(); } }, {capture:true,passive:true});
+const STAR = (on) => `<svg viewBox="0 0 24 24" class="${on?"":"off"}"><path d="M12 2.5l2.9 6 6.6.8-4.9 4.5 1.3 6.5L12 17l-5.9 3.3 1.3-6.5L2.5 9.3l6.6-.8z" fill="#FFC53D" stroke="#2E2545" stroke-width="1.6" stroke-linejoin="round"/></svg>`;
+function confetti(n){
+  if(reduced()) return; const host=$("#fx"); const cols=["#3DD6A0","#FF5E8A","#FFB020","#5B7CFA","#9B7BFF"];
+  const w=innerWidth, cx=w/2, cy=innerHeight*.34;
+  for(let i=0;i<n;i++){ const p=document.createElement("i"), a=Math.PI*2*i/n+Math.random()*.4, d=90+Math.random()*190;
+    p.style.left=Math.round(cx+(Math.random()-.5)*120)+"px"; p.style.top=Math.round(cy)+"px"; p.style.background=cols[i%cols.length];
+    p.style.setProperty("--dx",Math.round(Math.cos(a)*d)+"px"); p.style.setProperty("--dy",Math.round(Math.abs(Math.sin(a))*d+180)+"px");
+    p.style.setProperty("--rot",Math.round(Math.random()*900-450)+"deg"); host.appendChild(p); }
+  setTimeout(()=>{ host.innerHTML=""; }, 2000);
+}
+function toast(msg, face){ const t=document.createElement("div"); t.className="toast"; t.setAttribute("role","status");
+  t.innerHTML=`<span class="tf"><img alt="" src="${ART(face||"face_happy")}"></span><span></span>`; t.lastChild.textContent=msg;
+  document.body.appendChild(t); setTimeout(()=>t.remove(), 2500); }
+function puku(mood){ $$(".puku").forEach(x=>x.remove());
+  const d=document.createElement("div"); d.className="puku"; d.setAttribute("aria-hidden","true");
+  d.innerHTML=`<img src="${ART("mascot_"+mood)}" alt="">`; document.body.appendChild(d); setTimeout(()=>d.remove(),1700); }
+function coachHTML(mood, html, cls){ return `<div class="coach ${cls||""}"><span class="cav"><img src="${ART("face_"+mood)}" alt=""></span><div class="cbub"><span class="cwho">${DOC}</span><div class="ctx">${html}</div></div></div>`; }
+
+function render(){
+  $$(".title").forEach(x=>x.remove());
+  if(state.screen==="title") return Title();
+  app.style.minHeight=""; app.removeAttribute("data-chap");
+  if(state.screen==="menu") Menu();
+  else if(state.screen==="lab") LabScreen();
+  else if(state.screen==="dojo") DojoScreen();
+  else if(state.screen==="zukan") ZukanScreen();
+  else if(state.screen==="intro") IntroScreen();
+  else if(state.screen==="case") CaseScreen();
+  bgm(); window.scrollTo(0,0);
+}
+const go = (screen, extra) => { Object.assign(state, {screen}, extra||{}); render(); };
+
+const ICON = {
+  go:'<svg viewBox="0 0 30 30"><path d="M10 6l13 9-13 9z" fill="#FF8A3D" stroke="#2E2545" stroke-width="2.4" stroke-linejoin="round"/></svg>',
+  lab:'<svg viewBox="0 0 30 30"><rect x="4" y="5" width="22" height="20" rx="3" fill="#fff" stroke="#2E2545" stroke-width="2.2"/><path d="M7 21C11 18 14 13 23 9" stroke="#6A3FC8" stroke-width="2" fill="none"/><path d="M7 23C11 21 15 17 23 14" stroke="#2E2545" stroke-width="1.4" fill="none"/><circle cx="16" cy="13.6" r="3.2" fill="#FFC53D" stroke="#2E2545" stroke-width="1.8"/></svg>',
+  dojo:'<svg viewBox="0 0 30 30"><circle cx="15" cy="15" r="11" fill="#FFF0F4" stroke="#2E2545" stroke-width="2.2"/><circle cx="15" cy="15" r="6.5" fill="#fff" stroke="#FF5E8A" stroke-width="2"/><circle cx="15" cy="15" r="2.6" fill="#FF5E8A"/></svg>',
+  book:'<svg viewBox="0 0 30 30"><path d="M4 7c4-2 8-2 11 1v17c-3-3-7-3-11-1z" fill="#FFF4DE" stroke="#2E2545" stroke-width="2" stroke-linejoin="round"/><path d="M26 7c-4-2-8-2-11 1v17c3-3 7-3 11-1z" fill="#E8FBF3" stroke="#2E2545" stroke-width="2" stroke-linejoin="round"/></svg>',
+  zukan:'<svg viewBox="0 0 30 30"><rect x="6" y="4" width="18" height="22" rx="3" fill="#E3F7F3" stroke="#2E2545" stroke-width="2.2"/><path d="M9 20c3-2 5-6 12-9" stroke="#12B886" stroke-width="2" fill="none"/><path d="M9 14c3 0 6 1 12-1" stroke="#FF5E8A" stroke-width="2" fill="none"/></svg>'
+};
+function titleChart(){ return `<svg class="tchart" viewBox="0 0 120 120" aria-hidden="true"><rect x="4" y="4" width="112" height="112" rx="14" fill="#fff" stroke="#2E2545" stroke-width="3"/>
+  <path d="M14 104C40 70 70 40 108 26" stroke="#6A3FC8" stroke-width="2" fill="none"/><path d="M14 108C40 80 70 54 108 42" stroke="#2E2545" stroke-width="3" fill="none"/><path d="M14 111C40 90 70 68 108 58" stroke="#6A3FC8" stroke-width="2" fill="none"/>
+  <path d="M14 112C40 96 70 78 108 70L108 112Z" fill="#FFE6EC"/>
+  <path d="M20 103L36 92L52 84L68 79L84 76" stroke="#FF5E8A" stroke-width="3" fill="none" stroke-linecap="round"/>
+  ${[[20,103],[36,92],[52,84],[68,79],[84,76]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="5" fill="#FFC53D" stroke="#2E2545" stroke-width="2"/>`).join("")}</svg>`; }
+function Title(){
+  app.innerHTML=""; app.style.minHeight="100vh";
+  const p=prog(), n=CASES.filter(c=>p[c.id]).length;
+  const t=document.createElement("div"); t.className="title";
+  t.innerHTML=`<div class="tstage">
+    <div class="tlogo"><span class="series"><span class="k1">触</span>って<span class="k2">覚</span><span class="k3">え</span><span class="k4">る</span>！</span><span class="name">成長曲線マスター</span><span class="tag">低身長と思春期早発 ― 曲線の形で見分ける</span></div>
+    <div class="tcast"><img class="tm" src="${ART("mascot_happy")}" alt=""><img src="${ART("doctor_normal")}" alt="${DOC}">${titleChart()}</div>
+    <div class="tsay">点を打って、線をつなげば、病気の形が見えてくる。<br>平行？ 下に横切る？ 上に横切る？</div>
+    <div class="tmenu">
+      <button class="tbtn" data-act="intro"><span class="ti">${ICON.book}</span><span><b>まずはここから: 成長曲線入門</b><i>成長曲線とは、から読む資料</i></span></button>
+      <button class="tbtn go" data-act="menu"><span class="ti">${ICON.go}</span><span><b>症例をはじめる</b><i>はじめの章と6つの症例</i></span></button>
+      <button class="tbtn" data-act="lab"><span class="ti">${ICON.lab}</span><span><b>成長曲線ラボ</b><i>点を自由に動かして、SDスコアと伸びを見る</i></span></button>
+      <button class="tbtn" data-act="dojo"><span class="ti">${ICON.dojo}</span><span><b>カーブ当て道場</b><i>毎回ちがう曲線を見て、原因を当てる</i></span></button>
+      <button class="tbtn" data-act="zukan"><span class="ti">${ICON.zukan}</span><span><b>パターン図鑑</b><i>9つの形を見くらべる</i></span></button>
+    </div>
+    <div class="tfoot"><span>クリア ${n}/${CASES.length}</span><span class="tprog"><i style="width:${n/CASES.length*100}%"></i></span>${sndBtn()}</div>
+  </div>`;
+  t.addEventListener("click", e=>{ const b=e.target.closest("[data-act]"); if(!b) return; go(b.dataset.act); });
+  document.body.appendChild(t);
+}
+function topBar(title, extra){ return `<div class="top"><div class="wrap"><div class="bar"><button class="back" data-back>‹ もどる</button><h1>${title}</h1>${sndBtn()}</div>${extra||""}</div></div>`; }
+
+/* ---------- メニュー ---------- */
+function Menu(){
+  const p=prog();
+  const item=(c)=>{ const st=(p[c.id]||{}).stars||0; const rec=c.rec;
+    const thumb = rec ? miniChart(c.pt.sex, rec, {W:66,H:52, pc:"#FFC53D", y:c.pt.sex==="m"?[40,190]:[40,180]}) : miniChart("m",[{a:4,h:hAt("m",4,-.5)},{a:6,h:hAt("m",6,-.5)},{a:8,h:hAt("m",8,-2)}],{W:66,H:52,pc:"#FFC53D"});
+    return `<button class="case" data-chap="${c.chap}" data-case="${c.id}"><span class="cthumb">${thumb}</span><span class="tx"><i>${c.no}</i><b>${c.title}</b><small>${c.sub}</small></span><span class="st">${[1,2,3].map(i=>STAR(i<=st)).join("")}</span></button>`; };
+  app.innerHTML = topBar("症例をえらぶ") + `<div class="wrap">
+    <div class="home-hero"><div class="ey">GROWTH CHART</div><h1>線の形で、<br>原因をしぼる</h1><p>記録を曲線に打ち、骨年齢と目標身長をのせて、低身長と思春期早発を見分けよう。</p><img src="${ART("doctor_happy")}" alt=""></div>
+    <div class="list"><button class="case" data-chap="fss" data-intro><span class="cthumb" style="display:grid;place-items:center;background:#FFF8EE">${ICON.book}</span><span class="tx"><i>読む資料</i><b>成長曲線入門</b><small>成長曲線とは、から。はじめての人はここから</small></span></button>${item(CASES[0])}</div>
+    <div class="sec-h">低身長</div><div class="list">${CASES.slice(1,6).map(item).join("")}</div>
+    <div class="sec-h" style="background:#FF5E8A">思春期早発</div><div class="list">${CASES.slice(6).map(item).join("")}</div>
+    <p class="foot">曲線は2000年度の乳幼児身体発育調査・学校保健統計をもとにした教材用の近似値です。症例は学習用に作ったもので、実在の人物ではありません。実際の判断は日本小児内分泌学会の成長曲線・計算ツールと、最新の診療の手引きに従ってください。</p>
+  </div>`;
+  app.onclick=(e)=>{ if(e.target.closest("[data-back]")) return go("title"); if(e.target.closest("[data-intro]")) return go("intro"); const b=e.target.closest("[data-case]"); if(b) startCase(b.dataset.case); };
+}
+
+/* ---------- 症例 ---------- */
+function startCase(id){ run={id, miss:0, plotted:0, band:null, ba:null, sims:null, talk:0, taskDone:{}, answered:{}, guided:{}, gi:0}; go("case",{caseId:id, idx:0}); }
+function CaseScreen(){
+  const C=CASE[state.caseId], step=C.steps[state.idx]; app.setAttribute("data-chap", C.chap);
+  const sx=C.pt.sex, rec=C.rec||[];
+  const shown=rec.slice(0, run.plotted);
+  const lastP=shown.length? shown[shown.length-1] : null;
+  const face = C.pt.face==="mascot" ? `<img src="${ART("mascot_happy")}" alt="">` : faceSVG(sx);
+  const chips = lastP ? (()=>{ const s=sdsH(sx,lastP.a,lastP.h); return `<span class="vchip">身長 <b>${f1(lastP.h)}</b>cm</span><span class="vchip ${s<=-2?"lo":s>=2?"hi":""}">SDS <b>${sgn(s)}</b></span>`; })() : "";
+  const strip=`<div class="pt"><span class="pface">${face}</span><span class="pwho"><b>${C.pt.name}</b><span>${C.pt.age!=null?`${sx==="m"?"男の子":"女の子"}・${ageJ(C.pt.age)}・`:""}${C.pt.info}</span></span><span class="vit">${chips}</span></div>`;
+  const dots=`<div class="dots">${C.steps.map((s,i)=>`<i class="${i<state.idx?"done":i===state.idx?"now":""}"></i>`).join("")}</div>`;
+  app.innerHTML = topBar(`${C.no}　${C.title}`, strip+dots) + `<div class="wrap"><div class="stage" id="stage"></div></div>`;
+  app.onclick=(e)=>{ if(e.target.closest("[data-back]")) go("menu"); };
+  const st=$("#stage");
+  if(step.guide && !run.guided[state.idx]) return StepGuide(st, C, step);
+  const T={talk:StepTalk, plot:StepPlot, ask:StepAsk, ba:StepBA, mph:StepMPH, labs:StepLabs, sim:StepSim, note:StepNote, task:StepTask, end:StepEnd}[step.type];
+  T(st, C, step);
+}
+function nextStep(){ state.idx++; run.talk=0; run.gi=0; render(); }
+const ME_AV = `<svg viewBox="0 0 60 60"><rect width="60" height="60" fill="#E8FBF3"/><circle cx="30" cy="30" r="17" fill="#fff" stroke="#2E2545" stroke-width="2.5"/><path d="M22 22v8a8 8 0 0 0 16 0v-8" fill="none" stroke="#2E2545" stroke-width="2.5" stroke-linecap="round"/><path d="M30 38v5a6 6 0 0 0 12 0v-4" fill="none" stroke="#2E2545" stroke-width="2.5" stroke-linecap="round"/><circle cx="42" cy="37" r="3" fill="#12B886" stroke="#2E2545" stroke-width="2"/></svg>`;
+/* 指導医と一緒に見る: ステップの前の短い解説。タップで進み、最後で本題へ。 */
+function StepGuide(st, C, step){
+  st.innerHTML="";
+  if(C.rec) st.appendChild(chartCard(caseChart(C)));
+  const box=document.createElement("div"); st.appendChild(box);
+  const finish=()=>{ run.guided[state.idx]=true; run.gi=0; render(); };
+  const draw=()=>{ const [w,mood,t]=step.guide[run.gi]; const lastLine=run.gi>=step.guide.length-1;
+    const who = w==="doc" ? `<img src="${ART("doctor_"+(mood||"normal"))}" alt="">` : `<span class="av">${ME_AV}</span>`;
+    box.innerHTML=`<div class="talk" role="button" tabindex="0"><div class="who">${who}</div><div class="bub"><span class="nm w-${w==="doc"?"doc":"puku"}">${w==="doc"?DOC+"と見る":"研修医（あなた）"}</span><p></p><span class="more">${lastLine?"▶ タップで課題へ":"▼ タップ"}</span></div></div>
+      <div class="row" style="margin-top:8px"><span class="hint">${run.gi+1} / ${step.guide.length}</span><span class="sp"></span><button class="btn sm" data-skip data-quiet>説明をとばす</button></div>`;
+    $(".bub p",box).textContent=t; };
+  draw();
+  box.onclick=(e)=>{ if(e.target.closest("[data-skip]")){ sfx("tap"); return finish(); } if(!e.target.closest(".talk")) return; sfx("tap"); if(run.gi<step.guide.length-1){ run.gi++; draw(); } else finish(); };
+  box.onkeydown=(e)=>{ if((e.key==="Enter"||e.key===" ")&&e.target.closest(".talk")){ e.preventDefault(); box.onclick(e); } };
+}
+const nextBtn = (label) => `<div class="nextbar"><button class="btn chapc" data-next>${label||"つぎへ ›"}</button></div>`;
+function bindNext(el){ el.addEventListener("click",(e)=>{ if(e.target.closest("[data-next]")) nextStep(); }); }
+
+/* 症例の成長曲線（記録＋骨年齢＋目標身長の帯） */
+function caseChart(C, extra){
+  const sx=C.pt.sex, rec=(C.rec||[]).slice(0, run.plotted);
+  const o={sex:sx, x:C.view.x, y:C.view.y, weight:!!C.weight, pts:rec.map(p=>({a:p.a,h:p.h,w:p.w})), bands:[], lines:[], marks:[]};
+  if(run.band) o.bands.push(run.band);
+  if(run.ba) o.ghost=Object.assign({},run.ba);
+  return new Chart(Object.assign(o, extra||{}));
+}
+function chartCard(ch, legend){ const d=document.createElement("div"); d.className="sheet gcard"; d.appendChild(ch.el);
+  if(legend!==false) d.insertAdjacentHTML("beforeend", `<div class="glegend"><span><i style="border-color:var(--sd0)"></i>0SD（平均）</span><span><i style="border-color:var(--sd2)"></i>±2SD</span><span><i style="border-color:var(--sd2);border-top-style:dashed"></i>−2.5SD</span>${run&&run.band?`<span><i style="border-color:#FFC53D;border-top-width:8px"></i>目標身長</span>`:""}</div>`);
+  return d; }
+
+function StepTalk(st, C, step){
+  const draw=()=>{ const [w,mood,t]=step.lines[run.talk];
+    const who = w==="doc" ? `<img src="${ART("doctor_"+(mood||"normal"))}" alt="">` : w==="fam" ? `<img src="assets/fam_mother.webp" alt="">` : w==="pt" ? `<span class="av">${faceSVG(C.pt.sex)}</span>` : "";
+    const nm = w==="doc"?DOC : w==="fam"?"お母さん" : w==="pt"?C.pt.name : "";
+    st.innerHTML = (C.rec&&run.plotted?"":"") + `<div class="talk ${w==="nar"?"nar":""}" role="button" tabindex="0"><div class="who">${who}</div><div class="bub">${nm?`<span class="nm w-${w}">${nm}</span>`:""}<p class="${w==="nar"?"scene":""}"></p><span class="more">▼ タップ</span></div></div>`;
+    $(".bub p",st).textContent=t;
+    if(state.idx===0 && run.talk===0 && C.rec){ /* 最初だけ、空の曲線を見せる */ }
+  };
+  draw();
+  st.onclick=()=>{ sfx("tap"); if(run.talk<step.lines.length-1){ run.talk++; draw(); } else nextStep(); };
+  st.onkeydown=(e)=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); st.onclick(); } };
+}
+
+function recTable(C, onTap){
+  const sx=C.pt.sex, rec=C.rec; const hasW=rec.some(r=>r.w!=null);
+  return `<div class="tw"><table class="rec"><thead><tr><th></th><th>年齢</th><th>身長</th>${hasW?"<th>体重</th>":""}<th>SDS</th><th>伸び</th></tr></thead><tbody>${rec.map((r,i)=>{ const on=i<run.plotted; const s=sdsH(sx,r.a,r.h); const prev=rec[i-1]; const v= prev? (r.h-prev.h)/(r.a-prev.a) : null;
+    return `<tr class="${on?"on":"tap"}" data-row="${i}"><td><span class="pin">${i+1}</span></td><td>${ageJ(r.a)}</td><td class="v">${f1(r.h)}</td>${hasW?`<td class="v">${r.w!=null?f1(r.w):""}</td>`:""}<td class="v" style="color:${on?(s<=-2?"var(--ng)":s>=2?"var(--blue)":"var(--ink)"):"var(--faint)"}">${on?sgn(s):"?"}</td><td class="v" style="font-size:13px;color:var(--ink-3)">${on&&v!=null&&r.a>=2?f1(v)+"<small>cm/年</small>":""}</td></tr>`; }).join("")}</tbody></table></div>`;
+}
+function StepPlot(st, C, step){
+  const ch=caseChart(C);
+  st.innerHTML=""; st.appendChild(chartCard(ch));
+  const box=document.createElement("div"); box.className="sheet"; st.appendChild(box);
+  const draw=()=>{ const all=run.plotted>=C.rec.length;
+    box.innerHTML=`<div class="eyebrow">記録を打つ</div><p class="lead" style="margin:0 0 8px">${step.lead}</p>${recTable(C)}<div class="row" style="margin-top:10px"><span class="hint" style="text-align:left">${all?"全部打てた":"次は "+(run.plotted+1)+" 番"}</span><span class="sp"></span>${all?`<button class="btn chapc" data-next>つぎへ ›</button>`:`<button class="btn sm" data-all>まとめて打つ</button>`}</div>`; };
+  const plotTo=(n)=>{ const before=run.plotted; run.plotted=Math.max(run.plotted, Math.min(n, C.rec.length)); const sx=C.pt.sex;
+    const pts=C.rec.slice(0,run.plotted).map((p,i)=>({a:p.a,h:p.h,w:p.w,pop:i>=before}));
+    ch.set({pts}); draw(); if(run.plotted>before) sfx("click"); if(run.plotted>=C.rec.length && before<C.rec.length){ sfx("confirm"); } };
+  draw();
+  box.addEventListener("click",(e)=>{ const tr=e.target.closest("tr[data-row]"); if(tr){ plotTo(+tr.dataset.row+1); return; }
+    if(e.target.closest("[data-all]")) plotTo(C.rec.length);
+    if(e.target.closest("[data-next]")) nextStep(); });
+}
+
+function StepAsk(st, C, step){
+  const ch = C.rec ? caseChart(C) : null;
+  st.innerHTML=""; if(ch && run.plotted) st.appendChild(chartCard(ch));
+  const box=document.createElement("div"); box.className="sheet"; st.appendChild(box);
+  const key=state.idx; const ans=run.answered[key]||{tried:[], done:false};
+  const draw=()=>{ box.innerHTML=`<div class="eyebrow">考えよう</div><h2>${step.q}</h2><div class="opts" style="margin-top:10px">${step.opts.map((o,i)=>{ const t=ans.tried.includes(i); const cls=t?(o.ok===2?"right":o.ok===1?"midw":"wrong"):""; return `<button class="opt ${cls}" data-o="${i}" ${ans.done?"disabled":""}>${o.mini?miniOpt(o.mini):""}<span>${o.t}</span></button>`; }).join("")}</div><div id="fb" style="margin-top:10px"></div>`;
+    const lastI=ans.tried[ans.tried.length-1];
+    if(lastI!=null){ const o=step.opts[lastI]; $("#fb",box).innerHTML = coachHTML(o.ok===2?"happy":o.ok===1?"think":"alert", o.fb, o.ok===2?"ok":o.ok===1?"mid":"ng") + (ans.done?`<div style="margin-top:10px">${nextBtn()}</div>`:`<p class="hint" style="margin:8px 0 0">もう一度えらんでみよう</p>`); }
+  };
+  draw();
+  box.addEventListener("click",(e)=>{ const b=e.target.closest("[data-o]"); if(b && !ans.done){ const i=+b.dataset.o; if(ans.tried.includes(i)) return; ans.tried.push(i); const o=step.opts[i];
+      if(o.ok===2){ ans.done=true; sfx("confirm"); if(ans.tried.length===1){ puku("happy"); } } else { sfx("miss"); run.miss++; }
+      run.answered[key]=ans; draw(); return; }
+    if(e.target.closest("[data-next]")) nextStep(); });
+}
+
+/* 汎用の「さわる」課題 */
+function taskUI(st, cfg){
+  const ch=new Chart(cfg.chart); const card=chartCard(ch); st.appendChild(card);
+  const box=document.createElement("div"); box.className="sheet"; st.appendChild(box);
+  let done=!!cfg.already;
+  box.innerHTML=`<div class="eyebrow">${cfg.eyebrow||"さわってみよう"}</div>${cfg.title?`<h2>${cfg.title}</h2>`:""}<p class="lead" style="margin:4px 0 10px">${cfg.lead}</p><div class="readout"></div>${cfg.extra||""}<div class="goal" style="margin-top:10px"><span class="chk"></span><span>${cfg.goalText}</span></div><div class="fb" style="margin-top:10px"></div>`;
+  const upd=()=>{ $(".readout",box).innerHTML=cfg.read(ch).map(([k,v,u,c])=>`<div class="ro"><small>${k}</small><b class="${c||""}">${v}<em>${u||""}</em></b></div>`).join("");
+    if(!done && cfg.goal(ch)){ done=true; cfg.snap&&cfg.snap(ch); ch.draw(); sfx("confirm"); puku("excited"); cfg.onDone&&cfg.onDone(ch); show(); upd(); } };
+  const show=()=>{ $(".goal",box).classList.add("done"); $(".fb",box).innerHTML=coachHTML("happy", cfg.done, "ok")+`<div style="margin-top:10px">${nextBtn()}</div>`; };
+  ch.o.onDrag=upd; ch.o.onGhost=upd; ch.o.onDrop=upd;
+  cfg.bind&&cfg.bind(box, ch, upd);
+  if(done) show();
+  upd();
+  box.addEventListener("click",(e)=>{ if(e.target.closest("[data-next]")) nextStep(); });
+  return {ch, box, upd};
+}
+function StepTask(st, C, step){
+  st.innerHTML="";
+  const pts=step.pts.map(p=>Object.assign({},p));
+  const gh=step.ghost?Object.assign({},step.ghost):null;
+  const chartO={sex:"m", x:step.view.x, y:step.view.y, pts, ghost:gh};
+  if(step.key==="ba"){ chartO.ghost.chan=null; }
+  taskUI(st, {chart:chartO, title:step.title, lead:step.lead, read:step.read, goal:step.goal, snap:step.snap, goalText:step.goalText, done:step.done,
+    onDone:(ch)=>{ if(step.key==="ba"){ const g=ch.o.ghost, h=ch.o.pts[0].h, s=sdsH("m",g.a,h); g.drag=false; g.chan=[]; for(let a=g.a;a<=17.5;a+=0.1) g.chan.push([a,hAt("m",a,s)]); } }});
+}
+function StepBA(st, C, step){
+  st.innerHTML="";
+  const sx=C.pt.sex, p=last(C.rec);
+  const gh={from:p.a, a:p.a, h:p.h, drag:true, min:Math.max(0.5,Math.min(p.a,step.ba)-2), max:Math.min(17.5,Math.max(p.a,step.ba)+2)};
+  const already=!!run.ba;
+  if(already) Object.assign(gh, run.ba);
+  const x0=Math.max(0,Math.floor(Math.min(p.a,step.ba)-3));
+  const view={x:[x0,18], y:[Math.max(40,Math.floor(hAt(sx,x0,-3.2)/10)*10), C.view.y[1]]};
+  const chartO={sex:sx, x:view.x, y:view.y, pts:C.rec.slice(0,run.plotted).map(r=>({a:r.a,h:r.h})), ghost:gh, bands:run.band?[run.band]:[]};
+  taskUI(st, {chart:chartO, eyebrow:"骨年齢をのせる", lead:step.lead, already,
+    read:(ch)=>{ const g=ch.o.ghost; const s1=sdsH(sx,p.a,p.h), s2=sdsH(sx,g.a,p.h); return [["暦年齢でのSDS",sgn(s1),"SD",s1<=-2?"lo":s1>=2?"hi":""],["骨年齢でのSDS",sgn(s2),"SD",s2<=-2?"lo":s2>=-1&&s2<=1?"okc":""],["予測の最終身長",f1(predAdult(sx,g.a,p.h)),"cm"]]; },
+    goal:(ch)=>Math.abs(ch.o.ghost.a-step.ba)<0.15, snap:(ch)=>{ ch.o.ghost.a=step.ba; },
+    goalText:`骨年齢 ${ageJ(step.ba)} の位置に置く`, done:step.done,
+    onDone:(ch)=>{ const g=ch.o.ghost, s=sdsH(sx,g.a,p.h); g.drag=false; g.chan=[]; for(let a=g.a;a<=17.5+1e-6;a+=0.1) g.chan.push([a,hAt(sx,a,s)]); run.ba=Object.assign({},g); }});
+}
+function StepMPH(st, C, step){
+  st.innerHTML="";
+  const sx=step.sex||C.pt.sex;
+  const pts = step.pts ? step.pts.map(p=>({a:p.a,h:p.h})) : C.rec.slice(0,run.plotted).map(r=>({a:r.a,h:r.h}));
+  const view= step.view || {x:C.view.x, y:C.view.y};
+  let fa = run.band&&run.band.fa || 168, mo = run.band&&run.band.mo || 156;
+  const already = !!(run.band && run.band.ok===state.idx);
+  if(already){ fa=step.fa; mo=step.mo; }
+  const mk=()=>{ const t=target(sx,fa,mo); return {a:17.6,h0:t-8,h1:t+8,mid:t,w:12,fa,mo}; };
+  const chartO={sex:sx, x:view.x, y:view.y, pts, bands:[mk()]};
+  if(run.ba && !step.pts) chartO.ghost=Object.assign({},run.ba);
+  const extra=`<div style="display:flex;flex-direction:column;gap:4px;margin-top:10px">
+    <label class="ctl"><span>お父さん</span><input type="range" id="fa" min="145" max="190" step="1" value="${fa}"><output id="fao">${fa} cm</output></label>
+    <label class="ctl"><span>お母さん</span><input type="range" id="mo" min="135" max="175" step="1" value="${mo}"><output id="moo">${mo} cm</output></label></div>
+    <div class="formula" style="margin-top:8px"><span id="fml"></span><small>${sx==="m"?"男の子":"女の子"}の目標身長（幅はおよそ±8cm）</small></div>`;
+  const ui=taskUI(st, {chart:chartO, eyebrow:"目標身長をのせる", title:step.title, lead:step.lead, extra, already,
+    read:(ch)=>{ const t=target(sx,fa,mo), ts=(t-ADULT[sx].h)/ADULT[sx].sd; return [["目標身長",f1(t),"cm"],["目標のSDS",sgn(ts),"SD",ts<=-2?"lo":""],["目安の幅",`${Math.round(t-8)}〜${Math.round(t+8)}`,"cm"]]; },
+    goal:()=>fa===step.fa && mo===step.mo, goalText:`お父さん ${step.fa}cm、お母さん ${step.mo}cm に合わせる`, done:step.done||"",
+    onDone:()=>{ run.band=Object.assign(mk(),{ok:state.idx}); $$("input[type=range]",st).forEach(i=>i.disabled=true); },
+    bind:(box, ch, upd)=>{ const fml=()=>{ $("#fml",box).textContent = sx==="m" ? `（${fa} ＋ ${mo} ＋ 13）÷ 2 ＝ ${f1(target(sx,fa,mo))} cm` : `（${fa} ＋ ${mo} − 13）÷ 2 ＝ ${f1(target(sx,fa,mo))} cm`; };
+      fml();
+      $("#fa",box).oninput=(e)=>{ fa=+e.target.value; $("#fao",box).textContent=fa+" cm"; ch.o.bands=[mk()]; ch.draw(); fml(); sfx("tick"); upd(); };
+      $("#mo",box).oninput=(e)=>{ mo=+e.target.value; $("#moo",box).textContent=mo+" cm"; ch.o.bands=[mk()]; ch.draw(); fml(); sfx("tick"); upd(); };
+      if(already) $$("input[type=range]",box).forEach(i=>i.disabled=true); }});
+}
+function StepLabs(st, C, step){
+  st.innerHTML=""; if(C.rec && run.plotted) st.appendChild(chartCard(caseChart(C)));
+  const box=document.createElement("div"); box.className="sheet"; st.appendChild(box);
+  const sel=new Set(); let shown=false;
+  const draw=()=>{ box.innerHTML=`<div class="eyebrow">${step.title}</div><p class="lead" style="margin:0 0 10px">${step.lead}</p><div class="tests ${shown?"reveal":""}">${step.items.map((t,i)=>`<button class="test v-${t.v}" data-t="${i}" aria-pressed="${sel.has(i)}" ${shown?"disabled":""}><span class="tick"></span><span><b>${t.n}</b><small>${t.why}</small><span class="vd"><i>${t.v==="must"?"必須":t.v==="ok"?"あってよい":"今はいらない"}</i><span class="res">${t.r}</span></span></span></button>`).join("")}</div>
+    <div style="margin-top:10px" id="lf">${shown?"":`<div class="nextbar"><button class="btn go" data-show ${sel.size?"":"disabled"}>結果を見る</button></div>`}</div>`;
+    if(shown){ const missMust=step.items.filter((t,i)=>t.v==="must"&&!sel.has(i)).map(t=>t.n), extra=step.items.filter((t,i)=>t.v==="no"&&sel.has(i)).map(t=>t.n);
+      const good=!missMust.length&&!extra.length;
+      $("#lf",box).innerHTML=coachHTML(good?"happy":"think", good?"ばっちり。必要なものをそろえて、いらない検査はしなかった。結果を読んでいこう。":`${missMust.length?`<b>${missMust.join("・")}</b>も必要。`:""}${extra.length?`<b>${extra.join("・")}</b>は今はいらない。`:""}理由は各カードを見てね。`, good?"ok":"mid")+`<div style="margin-top:10px">${nextBtn()}</div>`; }
+  };
+  draw();
+  box.addEventListener("click",(e)=>{ const t=e.target.closest("[data-t]"); if(t&&!shown){ const i=+t.dataset.t; sel.has(i)?sel.delete(i):sel.add(i); draw(); return; }
+    if(e.target.closest("[data-show]")){ shown=true; const missMust=step.items.some((t,i)=>t.v==="must"&&!sel.has(i)), extra=step.items.some((t,i)=>t.v==="no"&&sel.has(i)); if(missMust||extra) run.miss++; else puku("happy"); sfx("confirm"); draw(); return; }
+    if(e.target.closest("[data-next]")) nextStep(); });
+}
+/* 治療のシミュレーション */
+function StepSim(st, C, step){
+  st.innerHTML="";
+  const sx=C.pt.sex, p=last(C.rec), ba0 = run.ba? run.ba.a : step.kind==="gh"?4.5:9;
+  const s0=sdsH(sx, ba0, p.h);
+  const tgt = run.band ? run.band.mid : target(sx, step.kind==="gh"?170:168, step.kind==="gh"?157:156);
+  let A = step.kind==="gh" ? {start:p.a} : {start:8.5, stop:11};
+  const rules = {
+    gh:{ un:()=>({ba:0.8, s:-0.35, floor:-3}),
+         tx:(T)=>(a,ba,s)=> a<T ? {ba:0.8, s:-0.35, floor:-3} : {ba:1.05, s:0.45*Math.exp(-(a-T)/1.5)*clamp((13-ba)/4,0,1), cap:-0.15} },
+    gnrha:{ un:()=>(a,ba,s)=>({ba: ba<13?1.3:1.0, s: ba<14?-0.1:0}),
+         tx:(T1,T2)=>(a,ba,s)=> a<T1 ? {ba: ba<13?1.3:1.0, s: ba<14?-0.1:0} : a<T2 ? {ba:0.4, s:0.25*clamp((12.5-ba)/3,0,1)} : {ba:1.0, s: ba<14?-0.05:0} }
+  };
+  const runSim=()=>{ const un = simulate(sx, p.a, ba0, s0, step.kind==="gh"? rules.gh.un : rules.gnrha.un());
+    const tx = simulate(sx, p.a, ba0, s0, step.kind==="gh"? rules.gh.tx(A.start) : rules.gnrha.tx(A.start, A.stop));
+    return {un, tx}; };
+  const view={x:[Math.max(0,Math.floor(p.a)-2),18], y: step.kind==="gh"? [90,185] : [100,175]};
+  const toLine=(r)=>r.path.filter(q=>q.a<=18.001).map(q=>[q.a,q.h]);
+  const chartO={sex:sx, x:view.x, y:view.y, pts:C.rec.filter(r=>r.a>=view.x[0]).map(r=>({a:r.a,h:r.h})), bands:[{a:17.6,h0:tgt-8,h1:tgt+8,mid:tgt,w:12}], lines:[], marks:[]};
+  const goalGain = step.kind==="gh" ? null : 5;
+  const extra = step.kind==="gh"
+    ? `<div style="margin-top:10px"><label class="ctl"><span>治療開始</span><input type="range" id="s1" min="${p.a}" max="13" step="0.5" value="${A.start}"><output id="o1"></output></label></div>`
+    : `<div style="display:flex;flex-direction:column;gap:4px;margin-top:10px"><label class="ctl"><span>開始</span><input type="range" id="s1" min="${r1(p.a)}" max="9" step="0.25" value="8.5"><output id="o1"></output></label><label class="ctl"><span>終了</span><input type="range" id="s2" min="9" max="12" step="0.25" value="11"><output id="o2"></output></label></div>`;
+  let res=runSim();
+  const seen = {early:true, late:false};
+  const legendHTML=(step.kind==="gh"?`<p class="hint" style="text-align:left;margin:6px 0 0">グラフは18歳まで。治療しないと骨年齢の遅れが続き、20歳ごろまでゆっくり伸びる（数字はそこでの最終身長）。</p>`:"")+`<div class="glegend" style="margin-top:6px"><span><i style="border-color:#8E8FA8;border-top-style:dashed"></i>治療しない</span><span><i style="border-color:var(--chap)"></i>治療する</span><span><i style="border-color:#FFC53D;border-top-width:8px"></i>目標身長</span></div>`;
+  const ui=taskUI(st, {chart:chartO, eyebrow:"時間を進める", lead:step.lead, extra: extra+legendHTML,
+    read:()=>{ const g=res.tx.final-res.un.final; return [["治療なし",f1(res.un.final),"cm"],["治療あり",f1(res.tx.final),"cm","okc"],["ちがい",sgn(g),"cm",g>=5?"okc":""]]; },
+    goal:()=> step.kind==="gh" ? (seen.early && seen.late) : (res.tx.final-res.un.final)>=goalGain,
+    goalText: step.kind==="gh" ? "今すぐ始めた場合と、11歳以降に始めた場合をくらべる" : "治療しない場合より 5cm 以上高くする",
+    done:step.done,
+    bind:(box, ch, upd)=>{ const redraw=()=>{ res=runSim(); ch.o.lines=[{pts:toLine(res.un),c:"#8E8FA8",dash:"5 4",w:2.5,end:true},{pts:toLine(res.tx),c:"var(--chap)",w:3,end:true}];
+        ch.o.marks=[{a:A.start,l:"開始"}].concat(A.stop?[{a:A.stop,l:"終了",c:"#8E8FA8"}]:[]); ch.draw();
+        $("#o1",box).textContent=ageJ(A.start); if(A.stop) $("#o2",box).textContent=ageJ(A.stop); };
+      $("#s1",box).oninput=(e)=>{ A.start=+e.target.value; if(A.stop&&A.stop<A.start) A.stop=A.start; if(A.start<=p.a+0.01) seen.early=true; if(A.start>=11) seen.late=true; redraw(); sfx("tick"); upd(); };
+      if($("#s2",box)) $("#s2",box).oninput=(e)=>{ A.stop=Math.max(+e.target.value,A.start); redraw(); sfx("tick"); upd(); };
+      redraw(); }});
+  ui.upd();
+}
+function StepNote(st, C, step){
+  st.innerHTML=""; if(C.rec && run.plotted) st.appendChild(chartCard(caseChart(C)));
+  const box=document.createElement("div"); box.className="sheet"; st.appendChild(box);
+  box.innerHTML=`<div class="eyebrow">まとめ</div><h2>${step.title}</h2><ul class="notes" style="margin-top:8px">${step.items.map(t=>`<li>${t}</li>`).join("")}</ul><div style="margin-top:12px">${nextBtn()}</div>`;
+  bindNext(box);
+}
+function StepEnd(st, C){
+  const stars = run.miss===0?3: run.miss<=2?2:1;
+  const p=prog(); const prev=(p[C.id]||{}).stars||0; p[C.id]={stars:Math.max(prev,stars)}; store.set("prog",p);
+  const i=CASES.indexOf(C), nx=CASES[i+1];
+  st.innerHTML=`<div class="sheet" style="text-align:center"><div class="eyebrow">クリア</div><h2>${C.title}</h2><div class="stars" style="margin:10px 0">${[1,2,3].map(k=>STAR(k<=stars)).join("")}</div>
+   <p class="lead">${stars===3?"迷わずに読み切った。":stars===2?"いい読み。まちがえたところは図鑑で見直そう。":"形の見方をもう一度。パターン図鑑も見てみよう。"}</p>
+   <div class="row" style="justify-content:center;margin-top:12px"><button class="btn" data-m>症例の一覧へ</button>${nx?`<button class="btn go" data-n>つぎの症例 ›</button>`:`<button class="btn go" data-d>カーブ当て道場へ</button>`}</div></div>`;
+  confetti(36); try{ if(!BGM.jingle("chapter")) sfx("confirm"); }catch(e){ sfx("confirm"); } puku("excited");
+  st.onclick=(e)=>{ if(e.target.closest("[data-m]")) go("menu"); if(e.target.closest("[data-n]")) startCase(nx.id); if(e.target.closest("[data-d]")) go("dojo"); };
+}
+
+/* ---------- 成長曲線ラボ ---------- */
+let lab={sex:"m", pts:null, show:"h"};
+function labDefault(sx){ return [3,5,7,9,11].map(a=>({a, h:r1(hAt(sx,a,-0.5)), drag:"xy", amin:0, amax:18})); }
+function LabScreen(){
+  app.setAttribute("data-chap","dojo");
+  if(!lab.pts) lab.pts=labDefault(lab.sex);
+  app.innerHTML = topBar("成長曲線ラボ") + `<div class="wrap"><div class="stage" id="stage"></div></div>`;
+  app.onclick=(e)=>{ if(e.target.closest("[data-back]")) go("title"); };
+  const st=$("#stage");
+  st.innerHTML=`<div class="row"><div class="seg" style="flex:1"><button data-sx="m" aria-pressed="${lab.sex==="m"}">男の子</button><button data-sx="f" aria-pressed="${lab.sex==="f"}">女の子</button></div></div>`;
+  const ch=new Chart({sex:lab.sex, x:[0,18], y:lab.sex==="m"?[40,190]:[40,180], pts:lab.pts});
+  st.appendChild(chartCard(ch));
+  const box=document.createElement("div"); box.className="sheet"; st.appendChild(box);
+  box.innerHTML=`<div class="eyebrow">点をドラッグ</div><p class="lead" style="margin:0 0 8px">黄色い点は上下左右に動かせる。表で、SDスコアと1年あたりの伸びを確かめよう。</p><div id="tb"></div>
+   <p class="lead" style="margin:12px 0 6px"><b>形を読み込む</b>（図鑑の典型例）</p><div class="row" style="gap:6px" id="pre">${Object.keys(PAT).filter(k=>k!=="thel").map(k=>`<button class="btn sm" data-p="${k}" style="border-left:7px solid ${PAT[k].c}">${PAT[k].name}</button>`).join("")}<button class="btn sm" data-p="reset">はじめに戻す</button></div>`;
+  const tb=()=>{ const sx=lab.sex, pts=lab.pts.slice().sort((a,b)=>a.a-b.a);
+    $("#tb",box).innerHTML=`<div class="tw"><table class="rec"><thead><tr><th>年齢</th><th>身長</th><th>SDS</th><th>伸び</th><th>標準の伸び</th></tr></thead><tbody>${pts.map((p,i)=>{ const s=sdsH(sx,p.a,p.h), q=pts[i-1]; const v=q&&p.a>q.a? (p.h-q.h)/(p.a-q.a):null, mv=q? (Hm(sx,p.a)-Hm(sx,q.a))/(p.a-q.a):null; const ds=q? s-sdsH(sx,q.a,q.h):null;
+      return `<tr><td>${ageJ(p.a)}</td><td class="v">${f1(p.h)}</td><td class="v" style="color:${s<=-2?"var(--ng)":s>=2?"var(--blue)":"var(--ink)"}">${sgn(s)}</td><td class="v" style="color:${ds!=null&&ds<-0.25?"var(--ng)":ds!=null&&ds>0.25?"var(--blue)":"var(--ink)"}">${v!=null?f1(v):"—"}</td><td class="v" style="color:var(--ink-3)">${mv!=null?f1(mv):"—"}</td></tr>`; }).join("")}</tbody></table></div><p class="hint" style="text-align:left;margin:6px 0 0">伸びが赤＝曲線を下に横切っている、青＝上に横切っている（SDSが0.25以上変化）。</p>`; };
+  ch.o.onDrag=tb; tb();
+  st.addEventListener("click",(e)=>{ const s=e.target.closest("[data-sx]"); if(s){ lab.sex=s.dataset.sx; lab.pts=labDefault(lab.sex); render(); return; }
+    const b=e.target.closest("[data-p]"); if(b){ if(b.dataset.p==="reset"){ lab.pts=labDefault(lab.sex); } else { const g=genCase(b.dataset.p, rng(7+b.dataset.p.length*13)); lab.sex=g.sx; const pick=g.pts.filter((p,i)=>i===0||p.a>=1); lab.pts=pick.slice(-6).map(p=>({a:p.a,h:p.h,drag:"xy",amin:0,amax:18})); } render(); } });
+}
+
+/* ---------- カーブ当て道場 ---------- */
+let dojo=null;
+const DOJO_POOL=["normal","fss","cdgp","ghd","hypo","turner","nutri","cpp","thel"];
+function newDojo(){ const seed=(Date.now()%100000)+1; const R=rng(seed); const order=[]; const pool=DOJO_POOL.slice();
+  for(let i=0;i<8;i++){ if(!pool.length) pool.push(...DOJO_POOL); order.push(pool.splice(Math.floor(R()*pool.length),1)[0]); }
+  return {R, qs:order.map(p=>genCase(p,R)), i:0, score:0, picked:null}; }
+function DojoScreen(){
+  app.setAttribute("data-chap","dojo");
+  if(!dojo) dojo=newDojo();
+  app.innerHTML = topBar("カーブ当て道場", `<div class="dots">${dojo.qs.map((q,i)=>`<i class="${i<dojo.i?"done":i===dojo.i?"now":""}"></i>`).join("")}</div>`) + `<div class="wrap"><div class="stage" id="stage"></div></div>`;
+  app.onclick=(e)=>{ if(e.target.closest("[data-back]")) go("title"); };
+  const st=$("#stage");
+  if(dojo.i>=dojo.qs.length){ const best=Math.max(store.get("dojoBest",0), dojo.score); store.set("dojoBest",best);
+    st.innerHTML=`<div class="sheet" style="text-align:center"><div class="eyebrow">結果</div><h2><span class="n" style="font-size:44px;color:var(--chap)">${dojo.score}</span> / ${dojo.qs.length}</h2><p class="lead">これまでの最高 ${best} 問。出題は毎回変わる。</p><div class="row" style="justify-content:center;margin-top:12px"><button class="btn" data-z>パターン図鑑</button><button class="btn go" data-again>もう一度</button></div></div>`;
+    if(dojo.score>=6) confetti(36);
+    st.onclick=(e)=>{ if(e.target.closest("[data-again]")){ dojo=newDojo(); render(); } if(e.target.closest("[data-z]")) go("zukan"); }; return; }
+  const q=dojo.qs[dojo.i];
+  if(!q.opts){ const others=DOJO_POOL.filter(p=>p!==q.pat && !(q.sx==="m"&&(p==="turner"||p==="thel"))); const R=dojo.R; const pick=[q.pat];
+    while(pick.length<4){ const c=others[Math.floor(R()*others.length)]; if(!pick.includes(c)) pick.push(c); }
+    q.opts=pick.sort(()=>R()-0.5); }
+  const lp=last(q.pts), s=sdsH(q.sx,lp.a,lp.h), tH=target(q.sx,q.fa,q.mo);
+  st.innerHTML=`<div class="sheet"><div class="eyebrow">第${dojo.i+1}問</div><h2>${q.sx==="m"?"男の子":"女の子"}・${ageJ(lp.a)}。いちばん考えたいのは？</h2>
+   <div class="clues" style="margin-top:8px"><span class="clue"><em>身長</em>${f1(lp.h)}cm（${sgn(s)}SD）</span><span class="clue"><em>骨年齢</em>${ageJ(q.ba)}</span><span class="clue"><em>目標身長</em>${f1(tH)}cm（${sgn((tH-ADULT[q.sx].h)/ADULT[q.sx].sd)}SD）</span><span class="clue"><em>思春期</em>${q.pub}</span></div></div>`;
+  const ymax=q.sx==="m"?190:180; const ch=new Chart({sex:q.sx, x:[0, Math.max(6,Math.ceil(lp.a+1))], y:[40, Math.min(ymax, Math.ceil((hAt(q.sx,lp.a+1,2.5)+5)/10)*10)], weight:true, pts:q.pts.map(p=>({a:p.a,h:p.h,w:p.w}))});
+  st.appendChild(chartCard(ch));
+  st.insertAdjacentHTML("beforeend", `<div class="sheet gcard"><div class="wlabel" style="margin:0 4px 4px">SDスコアで見る（実線＝身長、点線＝体重）</div>${sdsChart(q, 360, 150)}</div>`);
+  const box=document.createElement("div"); box.className="sheet"; st.appendChild(box);
+  const draw=()=>{ const done=dojo.picked!=null;
+    box.innerHTML=`<div class="opts">${q.opts.map(k=>{ const cls= done ? (k===q.pat?"right": k===dojo.picked?"wrong":"") : ""; return `<button class="opt ${cls}" data-k="${k}" ${done?"disabled":""}><span><b>${PAT[k].name}</b><small>${PAT[k].shape}</small></span></button>`; }).join("")}</div>
+      ${done?`<div style="margin-top:10px">${coachHTML(dojo.picked===q.pat?"happy":"think", `<b>${PAT[q.pat].name}</b>: ${PAT[q.pat].keys}<br>骨年齢は<b>${PAT[q.pat].ba}</b>、体重は<b>${PAT[q.pat].w}</b>。次の一手: ${PAT[q.pat].next}。`, dojo.picked===q.pat?"ok":"ng")}<div style="margin-top:10px" class="nextbar"><button class="btn chapc" data-nq>${dojo.i+1<dojo.qs.length?"つぎの問題 ›":"結果を見る ›"}</button></div></div>`:""}`; };
+  draw();
+  box.addEventListener("click",(e)=>{ const b=e.target.closest("[data-k]"); if(b && dojo.picked==null){ dojo.picked=b.dataset.k; if(dojo.picked===q.pat){ dojo.score++; sfx("confirm"); puku("happy"); } else { sfx("miss"); } draw(); return; }
+    if(e.target.closest("[data-nq]")){ dojo.i++; dojo.picked=null; render(); } });
+}
+
+/* ---------- 成長曲線入門（読む資料） ---------- */
+let introSex="m";
+function bellSVG(sx, a){ const m=Hm(sx,a), sd=Hsd(sx,a); const W=360,H=170,L=14,R=14,T=14,B=40,pw=W-L-R,ph=H-T-B;
+  const X=(z)=>L+(z+3.5)/7*pw, f=(z)=>Math.exp(-z*z/2), Y=(v)=>T+(1-v)*ph;
+  const area=(z0,z1,fill)=>{ let d=`M${X(z0)} ${Y(0)}`; for(let z=z0;z<=z1+1e-6;z+=0.05) d+=`L${X(z).toFixed(1)} ${Y(f(z)).toFixed(1)}`; return `<path d="${d}L${X(z1)} ${Y(0)}Z" fill="${fill}"/>`; };
+  let s=`<svg viewBox="0 0 ${W} ${H}" class="gchart" role="img" aria-label="身長の分布と標準偏差">`;
+  s+=area(-3.5,-2,"#FFC2CC")+area(-2,-1,"#E6DEFF")+area(-1,1,"#CBEFDF")+area(1,2,"#E6DEFF")+area(2,3.5,"#C9D6FF");
+  let d=""; for(let z=-3.5;z<=3.5;z+=0.05) d+=(d?"L":"M")+X(z).toFixed(1)+" "+Y(f(z)).toFixed(1); s+=`<path d="${d}" fill="none" stroke="var(--gline)" stroke-width="2.2"/>`;
+  [-2,-1,0,1,2].forEach(z=>{ s+=`<line x1="${X(z)}" x2="${X(z)}" y1="${Y(0)}" y2="${Y(f(z))}" stroke="${z?"var(--sd2)":"var(--sd0)"}" stroke-width="${z?1.4:2}"/><text x="${X(z)}" y="${Y(0)+13}" text-anchor="middle" style="font:700 10px var(--f-num);fill:var(--ink)">${z>0?"+"+z:z<0?"−"+(-z):"0"}SD</text><text x="${X(z)}" y="${Y(0)+26}" text-anchor="middle" style="font:600 10px var(--f-num);fill:var(--ink-3)">${f1(m+z*sd)}cm</text>`; });
+  s+=`<text x="${X(0)}" y="${Y(0.45)}" text-anchor="middle" style="font:800 12px var(--f-body);fill:var(--ok);stroke:#CBEFDF;stroke-width:4;paint-order:stroke">約68%</text><text x="${X(0)}" y="${Y(0.3)}" text-anchor="middle" style="font:700 10px var(--f-body);fill:var(--ok);stroke:#CBEFDF;stroke-width:4;paint-order:stroke">（±1SDの間）</text>`;
+  s+=`<text x="${X(-2.75)}" y="${Y(0.2)}" text-anchor="middle" style="font:800 11px var(--f-body);fill:var(--ng)">約2.3%</text><text x="${X(2.75)}" y="${Y(0.2)}" text-anchor="middle" style="font:800 11px var(--f-body);fill:var(--blue)">約2.3%</text>`;
+  s+=`<line x1="${L}" x2="${L+pw}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--gline)" stroke-width="1.5"/></svg>`; return s; }
+function velSVG(){ const W=360,H=200,L=30,R=12,T=10,B=24,pw=W-L-R,ph=H-T-B, x0=1.5, x1=17.5, ymax=14;
+  const X=(a)=>L+(a-x0)/(x1-x0)*pw, Y=(v)=>T+(1-v/ymax)*ph;
+  let s=`<svg viewBox="0 0 ${W} ${H}" class="gchart" role="img" aria-label="1年あたりの伸び（平均）">`;
+  [[1.5,3,"#FFF4DE","乳幼児"],[3,10,"#E8FBF3","小児期"],[10,17.5,"#FFF0F4","思春期"]].forEach(([a,b,c,l])=>{ s+=`<rect x="${X(a)}" y="${T}" width="${X(b)-X(a)}" height="${ph}" fill="${c}"/><text x="${(X(a)+X(b))/2}" y="${T+14}" text-anchor="middle" style="font:800 10.5px var(--f-body);fill:var(--ink-2)">${l}</text>`; });
+  for(let v=0;v<=ymax;v+=2) s+=`<line x1="${L}" x2="${L+pw}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--grid)"/><text x="${L-4}" y="${Y(v)+3}" text-anchor="end" style="font:600 9.5px var(--f-num);fill:var(--ink-3)">${v}</text>`;
+  for(let a=2;a<=17;a+=2) s+=`<text x="${X(a)}" y="${T+ph+13}" text-anchor="middle" style="font:600 9.5px var(--f-num);fill:var(--ink-3)">${a}</text>`;
+  [["m","#5B7CFA"],["f","#FF5E8A"]].forEach(([sx,c])=>{ let d=""; for(let a=1.5;a<=17.0001;a+=0.1) d+=(d?"L":"M")+X(a).toFixed(1)+" "+Y(clamp(Hm(sx,a+0.5)-Hm(sx,a-0.5),0,ymax)).toFixed(1); s+=`<path d="${d}" fill="none" stroke="${c}" stroke-width="2.6"/>`; });
+  s+=`<text x="${L-4}" y="${T+ph+13}" text-anchor="end" style="font:600 9.5px var(--f-num);fill:var(--ink-3)">歳</text><rect x="${L}" y="${T}" width="${pw}" height="${ph}" fill="none" stroke="var(--gline)" stroke-width="1.5"/></svg>`;
+  return s; }
+function IntroScreen(){
+  app.setAttribute("data-chap","fss");
+  const sec=(id,no,title,body)=>`<section class="sheet isec" id="${id}"><div class="eyebrow">${no}</div><h2>${title}</h2>${body}</section>`;
+  const ex8 = (()=>{ const m=Hm("m",8), sd=Hsd("m",8), h=115; return {m:f1(m), sd:f1(sd), h, s:((h-m)/sd).toFixed(1)}; })();
+  const toc=[["i1","成長曲線とは"],["i2","線の意味（SD）"],["i3","SDスコア"],["i4","伸びの3つの時期"],["i5","測り方・描き方"],["i6","成長率"],["i7","骨年齢"],["i8","目標身長"],["i9","思春期"],["i10","受診の目安"],["i11","形の読み方"],["i12","用語集"]];
+  app.innerHTML = topBar("成長曲線入門") + `<div class="wrap"><div class="stage">
+   <div class="home-hero"><div class="ey">BEGINNER'S GUIDE</div><h1>成長曲線って<br>なんだろう</h1><p>はじめての人のための読む資料。ここを読んでから「はじめの章」で手を動かすと、症例がぐっと分かりやすくなる。</p><img src="${ART("doctor_normal")}" alt=""></div>
+   <nav class="toc" aria-label="もくじ">${toc.map(([id,t],i)=>`<a href="#${id}" data-to="${id}"><b class="n">${i+1}</b>${t}</a>`).join("")}</nav>
+   ${sec("i1","1","成長曲線とは",`<p>成長曲線は、<b>同じ性別・同じ年齢のこどもの身長（と体重）が、どのくらいの範囲に分布しているか</b>を、年齢ごとに線でつないだ図。横軸が年齢、縦軸が身長（cm）。</p>
+     <p>こどもの身長をこの図に<b>点として打ち、点どうしを線でつなぐ</b>と、「今どのくらいか」だけでなく「これまでどう伸びてきたか」が一目で分かる。</p>
+     <div class="row" style="margin:6px 0"><div class="seg" style="flex:1"><button data-isx="m" aria-pressed="${introSex==="m"}">男の子</button><button data-isx="f" aria-pressed="${introSex==="f"}">女の子</button></div></div>
+     <div id="ich" class="gcard" style="padding:0"></div>
+     <p class="cap">男女で別の図を使う。思春期が男の子より約2年早く始まるので、女の子の線は早く立ち上がり、早く平らになる。</p>
+     <p>日本では、<b>2000年度</b>の乳幼児身体発育調査と学校保健統計のデータで作った曲線が、標準として使われている（それ以降、日本のこどもの体格はほとんど変わっていないため）。日本小児内分泌学会のサイトから印刷用の用紙や計算ツールが手に入る。</p>`)}
+   ${sec("i2","2","線の意味（平均とSD）",`<p>いちばん太い線が<b>平均（0SD）</b>。その上下の線は、平均から<b>標準偏差（SD）</b>の1つ分、2つ分はなれた位置を表す。SDは「ばらつきの大きさ」の単位。</p>
+     ${bellSVG("m",8)}
+     <p class="cap">8歳の男の子100人の身長を並べたときのイメージ（教材用の近似値）。</p>
+     <ul class="notes"><li>±1SDの間に<b>約68%</b>、±2SDの間に<b>約95%</b>のこどもが入る。</li><li><b>−2SDより下は約2.3%</b>（40〜50人に1人）。これが低身長の目安。</li><li>海外では3パーセンタイル（100人中下から3番目）がよく使われ、ほぼ−1.9SDに当たる。日本の小児内分泌の診療ではSDで表すことが多い。</li></ul>`)}
+   ${sec("i3","3","SDスコア（SDS）",`<p>そのこどもが「平均からSDいくつ分はなれているか」を1つの数字にしたものが<b>SDスコア</b>。</p>
+     <div class="formula">SDスコア ＝（身長 − 同じ年齢・性別の平均）÷ SD<small>例: 8歳の男の子、身長 ${ex8.h}cm（平均 ${ex8.m}cm、SD ${ex8.sd}cm）→（${ex8.h} − ${ex8.m}）÷ ${ex8.sd} ＝ <b>${ex8.s.replace("-","−")}</b></small></div>
+     <p>SDスコアを使うと、<b>年齢がちがう時点どうしを同じものさしで比べられる</b>。3歳で−1.0、6歳で−2.0なら「平均から離れていっている」と分かる。cmの差のままだと、年齢とともにばらつきが大きくなるので比べにくい。</p>`)}
+   ${sec("i4","4","伸びの3つの時期",`<p>こどもの伸び方は、年齢によってエンジンが入れかわる。</p>
+     ${velSVG()}
+     <div class="glegend"><span><i style="border-color:#5B7CFA"></i>男の子</span><span><i style="border-color:#FF5E8A"></i>女の子</span></div>
+     <p class="cap">1年あたりの伸びの平均（cm/年）。生後1年は約25cm、2年目は約10〜12cm（図は1歳半以降。前後半年ずつの伸びで計算）。</p>
+     <ul class="notes"><li><b>乳児期</b>（〜2歳ごろ）: 伸びはとても速く、おもに<b>栄養</b>が支える。この間に、家族の体格に合った位置へ線を移っていく子も多い。</li>
+       <li><b>小児期</b>（3歳ごろ〜思春期前）: 年5〜6cmで、ゆっくり安定。<b>成長ホルモンと甲状腺ホルモン</b>が主役。思春期の直前は年4cm台まで落ちることもある。</li>
+       <li><b>思春期</b>: <b>性ホルモン</b>が加わって急に伸びる（スパート）。ひとりひとりでは、女の子は11歳ごろに年7〜8cm、男の子は13歳ごろに年8〜10cmほどのピークがある。そのあと骨端線が閉じて伸びが止まる。</li></ul>
+     <p class="cap">平均の曲線は、思春期の始まる時期がちがう大勢を平均しているので、ひとりひとりのスパートよりなだらかに見える。</p>`)}
+   ${sec("i5","5","測り方と描き方",`<ul class="notes"><li><b>2歳未満はあおむけ</b>（仰臥位）で、<b>2歳からは立って</b>（立位）測る。立って測ると約1cm低く出るので、2歳のところで線が少し段になることがある。</li>
+       <li>立位では、かかと・おしり・背中を身長計につけ、あごを引いて目と耳を結ぶ線を水平にする。<b>朝は夕方より1cmほど高い</b>。</li>
+       <li>点は<b>測った日の年齢（年と月）</b>の位置に打つ。「8歳」ではなく「8歳2か月」。</li>
+       <li>記録は<b>母子手帳</b>（乳幼児健診）と<b>学校の健康診断</b>（毎年4〜6月）から集める。過去の点が多いほど形が分かる。</li>
+       <li>体重も同じように打つ。身長と体重の動きを見くらべることが原因さがしの手がかりになる。</li></ul>`)}
+   ${sec("i6","6","成長率（伸びの速さ）",`<p><b>成長率</b>は、1年あたり何cm伸びたか。2つの点の身長の差を、間の年数で割る。</p>
+     <div class="formula">成長率（cm/年）＝（今回の身長 − 前回の身長）÷ 間の年数<small>例: 6歳0か月 110.0cm → 7歳0か月 115.5cm なら 5.5 cm/年</small></div>
+     <ul class="notes"><li>測定には数mmの誤差があるので、<b>間が短いと誤差が大きくなる</b>。できれば6か月〜1年あけて計算する。</li>
+       <li>成長率が標準より遅いと、点は曲線を<b>下に横切る</b>（SDスコアが下がる）。速いと<b>上に横切る</b>。</li>
+       <li>高さがまだ−2SDより上でも、<b>下に横切り続けているほうが病気のサインとして大事</b>。</li></ul>`)}
+   ${sec("i7","7","骨年齢",`<p>骨は年齢とともに形が変わり、成熟していく。<b>左手のX線写真</b>で骨の成熟の度合いを読み、「何歳相当か」を出したものが<b>骨年齢</b>。日本では日本人の標準に合わせた方法（TW2法日本人標準など）が使われる。</p>
+     <ul class="notes"><li>手の骨の端には<b>骨端線（成長板）</b>があり、ここで骨が伸びる。思春期の終わりに閉じると、背は伸びなくなる。</li>
+       <li>骨年齢が<b>暦年齢より遅れている</b> → 伸びる時間が残っている（体質性成長遅延、成長ホルモンや甲状腺ホルモンの不足など）。</li>
+       <li>骨年齢が<b>進んでいる</b> → 早く伸び止まる（思春期早発、肥満など）。</li>
+       <li>身長を<b>骨年齢の位置に置き直して</b>SDスコアを見ると、残りの伸びしろの目安になる。</li></ul>`)}
+   ${sec("i8","8","目標身長（家族から見た行き先）",`<p>身長は遺伝の影響が大きい。両親の身長から、そのこどもが大人になったときの<b>目安</b>を出す。</p>
+     <div class="formula">男の子:（父 ＋ 母 ＋ 13）÷ 2　　女の子:（父 ＋ 母 − 13）÷ 2<small>13cmは大人の男女の平均身長の差。幅はおよそ±8cm。日本では＋2cmの補正を足す式も使われる</small></div>
+     <p>こどもの曲線が、この幅に向かって伸びているかを見る。<b>家族から説明できないほど低い</b>ときは、病気がかくれていないかを考える。</p>`)}
+   ${sec("i9","9","思春期の始まり",`<ul class="notes"><li>女の子は<b>乳房のふくらみ</b>から始まる（日本では平均10歳ごろ）。初経はその約2年後。</li>
+       <li>男の子は<b>精巣が大きくなる</b>（容量4mL以上）ことから始まる（平均11歳半ごろ）。伸びのピークはそのさらに約2年後。</li>
+       <li>進み具合は<b>タナー分類</b>（1〜5度）で表す。</li>
+       <li>日本の手引きでは、女の子は<b>乳房 7歳6か月未満</b>・陰毛 8歳未満・初経 10歳6か月未満、男の子は<b>精巣などの発育 9歳未満</b>・陰毛 10歳未満・わき毛やひげ、声変わり 11歳未満を、<b>思春期早発</b>の目安にしている。</li>
+       <li>逆に、女の子で13歳、男の子で14歳ごろを過ぎても始まらなければ<b>思春期遅発</b>として調べる。</li></ul>`)}
+   ${sec("i10","10","受診・精査の目安",`<ul class="notes"><li>身長が<b>−2SD以下</b>（−2.5SD以下はより強く精査をすすめる）。</li>
+       <li>成長率が落ちて、曲線を<b>下に横切り続けている</b>（高さが−2SDより上でも）。</li>
+       <li>家族の目標身長から<b>大きく外れている</b>。</li>
+       <li>思春期が<b>早すぎる</b>、または<b>遅すぎる</b>。早い二次性徴に伸びの加速を伴う。</li>
+       <li>体重が減っている、頭痛・視力の異常、だるさ・寒がりなど、<b>ほかの症状</b>がある。</li></ul>`)}
+   ${sec("i11","11","形の読み方（この教材の合言葉）",`<p>点をつないだら、<b>SDスコアが時間とともにどう動いているか</b>を見る。下の図は縦軸をSDスコアにしたもの（実線と点＝身長、点線＝体重）。</p>
+     <div class="zgrid" style="margin-top:8px">${[["fss","平行","低くても平行なら、多くは体質（家族性低身長など）。"],["ghd","下に横切る","伸びが落ちている。成長ホルモン・甲状腺・慢性の病気などを考える。"],["cpp","上に横切る","伸びが加速している。思春期早発などを考え、骨年齢を見る。"],["nutri","体重が先に落ちる","栄養不足や慢性の病気（クローン病など）を考える。"]].map(([k,t,d])=>`<div class="zcard" style="--zc:${PAT[k].c}"><h3>${t}</h3>${sdsChart(genCase(k,rng(11+k.length*7)))}<p class="cap" style="margin:6px 0 0">${d}</p></div>`).join("")}</div>`)}
+   ${sec("i12","12","用語集",`<dl class="gloss">
+     <dt>SD（標準偏差）</dt><dd>ばらつきの大きさの単位。</dd>
+     <dt>SDスコア（SDS）</dt><dd>平均からSDいくつ分はなれているか。0が平均。</dd>
+     <dt>パーセンタイル</dt><dd>100人並べたとき下から何番目か。3パーセンタイル≒−1.9SD。</dd>
+     <dt>成長率</dt><dd>1年あたりの伸び（cm/年）。</dd>
+     <dt>暦年齢</dt><dd>生まれてからの実際の年齢。</dd>
+     <dt>骨年齢</dt><dd>手のX線で見た骨の成熟度を年齢で表したもの。</dd>
+     <dt>骨端線</dt><dd>骨の端の成長板。閉じると伸びが止まる。</dd>
+     <dt>目標身長</dt><dd>両親の身長から出す、最終身長の目安。</dd>
+     <dt>スパート</dt><dd>思春期の急な伸び。</dd>
+     <dt>タナー分類</dt><dd>乳房・精巣・陰毛の発育を1〜5度で表す。</dd>
+     <dt>IGF-1</dt><dd>成長ホルモンの働きで肝臓などから出る物質。成長ホルモンの働きの目安。</dd>
+     <dt>LH・FSH</dt><dd>下垂体から出て、卵巣・精巣に思春期の指令を伝えるホルモン。</dd></dl>`)}
+   <div class="sheet" style="text-align:center"><p class="lead" style="margin:0 0 10px">読み終えたら、手を動かして確かめよう。</p><div class="row" style="justify-content:center"><button class="btn" data-zk>パターン図鑑</button><button class="btn go" data-basic>はじめの章へ ›</button></div></div>
+   <p class="foot">数値は2000年度データをもとにした教材用の近似値。実際の診療では日本小児内分泌学会の成長曲線・計算ツールと最新の手引きを使う。</p>
+  </div></div>`;
+  const ich=$("#ich"); const ch=new Chart({sex:introSex, x:[0,18], y:introSex==="m"?[40,190]:[40,180], pts:[]}); ich.appendChild(chartCard(ch));
+  app.onclick=(e)=>{ if(e.target.closest("[data-back]")) return go("title");
+    const t=e.target.closest("[data-to]"); if(t){ e.preventDefault(); const el=document.getElementById(t.dataset.to); if(el) el.scrollIntoView({behavior:reduced()?"auto":"smooth",block:"start"}); return; }
+    const sx=e.target.closest("[data-isx]"); if(sx){ introSex=sx.dataset.isx; const y=scrollY; render(); scrollTo(0,y); return; }
+    if(e.target.closest("[data-basic]")) return startCase("basic");
+    if(e.target.closest("[data-zk]")) return go("zukan"); };
+}
+
+/* ---------- パターン図鑑 ---------- */
+/* 縦軸をSDスコアにした小さな図。身長SDS（実線と点）と体重SDS（点線）。形のちがいがいちばん見やすい。 */
+function sdsChart(g, W, H){ W=W||260; H=H||132; const L=26,R=8,T=8,B=18, pw=W-L-R, ph=H-T-B; const lp=last(g.pts); const xmax=Math.max(4, Math.ceil(lp.a+0.5));
+  const X=(a)=>L+a/xmax*pw, Y=(v)=>T+(1-(v+4)/7)*ph;
+  const hs=g.pts.map(p=>[p.a, sdsH(g.sx,p.a,p.h)]), ws=g.pts.map(p=>[p.a, sdsW(g.sx,p.a,p.w)]);
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="SDスコアの推移"><rect x="${L}" y="${T}" width="${pw}" height="${ph}" fill="#fff"/><rect x="${L}" y="${Y(-2)}" width="${pw}" height="${Y(-4)-Y(-2)}" fill="var(--low)"/><rect x="${L}" y="${T}" width="${pw}" height="${Y(2)-T}" fill="var(--high)"/>`;
+  [2,1,0,-1,-2,-3].forEach(v=>{ s+=`<line x1="${L}" x2="${L+pw}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v===0?"var(--sd0)":Math.abs(v)===2?"var(--sd2)":"var(--grid)"}" stroke-width="${v===0?1.8:Math.abs(v)===2?1.3:1}"/><text class="ax" x="${L-4}" y="${Y(v)+3}" text-anchor="end" style="font:600 9px var(--f-num);fill:var(--ink-3)">${v>0?"+"+v:v===0?"0":"−"+(-v)}</text>`; });
+  for(let a=0;a<=xmax;a+=(xmax>8?2:1)) s+=`<text x="${X(a)}" y="${T+ph+12}" text-anchor="middle" style="font:600 9px var(--f-num);fill:var(--ink-3)">${a}</text>`;
+  const pl=(arr)=>arr.map((q,i)=>(i?"L":"M")+X(q[0]).toFixed(1)+" "+Y(clamp(q[1],-4,3)).toFixed(1)).join("");
+  s+=`<path d="${pl(ws)}" fill="none" stroke="#C98A00" stroke-width="2" stroke-dasharray="4 3"/><path d="${pl(hs)}" fill="none" stroke="var(--gline)" stroke-width="2.2"/>`;
+  hs.forEach(q=>{ s+=`<circle cx="${X(q[0])}" cy="${Y(clamp(q[1],-4,3))}" r="3.2" fill="#FFC53D" stroke="var(--gline)" stroke-width="1.4"/>`; });
+  s+=`<text x="${L+pw}" y="${T+ph+12}" text-anchor="end" style="font:700 9px var(--f-body);fill:var(--ink-3)">歳</text><text x="${L+3}" y="${T+10}" style="font:700 9px var(--f-body);fill:var(--ink-3)">SDS</text>`;
+  return s+`<rect x="${L}" y="${T}" width="${pw}" height="${ph}" fill="none" stroke="var(--gline)" stroke-width="1.5"/></svg>`; }
+function ZukanScreen(){
+  app.setAttribute("data-chap","fss");
+  app.innerHTML = topBar("パターン図鑑") + `<div class="wrap"><p class="lead" style="margin-top:14px">同じ「低身長」「背が高い」でも、線の形・骨年齢・体重の動きで原因がしぼれる。縦軸はSDスコア。黄色の点と実線が身長、オレンジの点線が体重。</p><div class="zgrid">${Object.keys(PAT).map(k=>{ const P_=PAT[k]; const g=genCase(k, rng(11+k.length*7)); const lp=last(g.pts);
+    return `<div class="zcard" style="--zc:${P_.c}"><h3>${P_.name}</h3><span class="zsh">${P_.shape}</span>${sdsChart(g)}
+      <dl><dt>特徴</dt><dd>${P_.keys}</dd><dt>骨年齢</dt><dd>${P_.ba}</dd><dt>体重</dt><dd>${P_.w}</dd><dt>次の一手</dt><dd>${P_.next}</dd></dl></div>`; }).join("")}</div>
+    <p class="foot">例の曲線は、典型的な形を作って描いたもの。実際の子どもでは形がはっきりしないことも多い。迷ったら3〜6か月後にもう一度測り、線をのばして見る。</p></div>`;
+  app.onclick=(e)=>{ if(e.target.closest("[data-back]")) go("title"); };
+}
+
+render();
+})();
+</script>
+
+</body></html>
